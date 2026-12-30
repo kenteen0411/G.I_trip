@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>冬の合宿 旅程</title>
+<meta name="claude:search" content="1泊2日の冬の合宿の旅程を、明るい海色のアプリ風画面で見せるページ。伊勢湾の立体地図の上に、伊良湖からフェリーで鳥羽へ、伊勢のおかげ横丁、伊勢市駅での解散までのルートが順に描かれ、指で地図を回せます。2日間の時刻、帰りの列車、車と座席、集金の内訳の棒グラフ、やることの一覧があります。旅のしおり、行程表、3Dマップ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..900;1,9..144,500..900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* Layout: 明るい海の帯に3Dの伊勢湾マップと集金額 → 2日間（スワイプ）→ 帰り → 車と座席 → お金 → やること。下にアプリ風のナビ */
+:root{color-scheme:light;
+  --bg:#f4fbfd;          /* 波打ち際の白 */
+  --ink:#0d3445;         /* 深い海の文字色 */
+  --sub:#4f7584;
+  --sea:#0e93ad;         /* 透き通った海 */
+  --glass:rgba(255,255,255,.62);
+  --acc:#ff6b4a;         /* 夕日 */
+  --sand:#f6c76a;
+  --line:rgba(14,147,173,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(180deg,#d4f1f8 0%,#eef9fc 35%,#f8fdfe 70%,#e4f6fa 100%) fixed,var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.band{padding-block:clamp(30px,5vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2{font-weight:700;line-height:1.1;margin:0 0 16px}
+h1{font-size:clamp(30px,7vw,52px);margin-bottom:6px}
+h2{font-size:clamp(24px,3.4vw,32px)}
+.num{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.note{color:var(--sub);font-size:13px}
+.soft{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(214,242,248,.45))}
+.glass{background:var(--glass);border:1px solid #fff;border-radius:20px;box-shadow:0 10px 30px rgba(14,147,173,.12)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+
+/* アプリの画面切り替え */
+#views{position:relative;flex:1;min-height:0}
+.view{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transform:translateX(18px);transition:opacity .35s ease,transform .35s ease,visibility 0s .35s;pointer-events:none}
+.view.on{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .35s ease;pointer-events:auto}
+.pad{max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-left,0px)) 20px max(16px,env(safe-area-inset-right,0px))}
+#home{background:radial-gradient(110% 50% at 90% 0%,#fff 0%,rgba(255,255,255,0) 60%),linear-gradient(170deg,#bdeaf4,#e2f6fa 55%,rgba(244,251,253,0))}
+.homepad{height:100%;display:flex;flex-direction:column}
+#home .map3d{flex:1;height:auto;min-height:260px;margin-top:6px}
+h3.sub{font-size:15px;color:var(--sub);margin:18px 0 8px}
+.dayh{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.dayh .num{font-size:40px;color:var(--sea)}
+.dayh.d2 .num{color:var(--acc)}
+.dayh small{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-size:16px;color:var(--sub)}
+#day1 .day,#day2 .day{padding:12px 16px}
+.note.fine{font-size:12px;line-height:1.6;margin-top:16px}
+#money .pay{margin:0 0 16px}
+
+.routepad{height:100%;display:flex;flex-direction:column}
+#route .map3d{flex:1;height:auto;min-height:300px;margin-top:0}
+.legs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}
+.legs::-webkit-scrollbar{display:none}
+.legs span{flex:none;background:var(--glass);border:1px solid #fff;border-radius:14px;padding:8px 12px;font-size:12px;color:var(--sub);box-shadow:0 4px 12px rgba(14,147,173,.1)}
+.legs b{display:block;color:var(--ink);font-size:13px}
+.homepad{justify-content:flex-start}
+.count{display:flex;align-items:baseline;gap:8px;padding:10px 18px;margin:6px 0 12px;width:max-content}
+.count b{font-size:44px;line-height:1;color:var(--acc)}
+.count span{font-size:14px;color:var(--sub);font-weight:700}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.key{display:flex;flex-direction:column;padding:12px 14px;text-decoration:none;color:var(--ink);border-radius:18px}
+.key .k{font-size:12px;color:var(--sub)}
+.key b{font-size:26px;line-height:1.15}
+.key b.acc{color:var(--acc)}
+.key .s{font-size:13px;color:var(--sub)}
+.key.wide{margin-top:10px;flex-direction:row;align-items:baseline;gap:10px;flex-wrap:wrap}
+.who{margin-top:auto;padding-top:14px;font-size:13px;color:var(--sub);text-align:center}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chk label{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--glass);border:1px solid #fff;border-radius:16px;box-shadow:0 4px 14px rgba(14,147,173,.08);min-height:52px}
+.chk input{width:22px;height:22px;accent-color:var(--sea);flex:none}
+.chk .tg{flex:none;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff;background:var(--sea)}
+.chk .tg.s{background:var(--acc)}
+.chk .tx{font-weight:700;font-size:15px}.chk .tx small{display:block;font-weight:400;font-size:12px;color:var(--sub)}
+.chk input:checked~.tx{text-decoration:line-through;opacity:.55}
+.tabbar a.center svg{width:28px;height:28px}
+
+.cdline{margin:2px 0 10px}
+.cdchip{display:inline-flex;align-items:baseline;gap:4px;background:var(--glass);border:1px solid #fff;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;color:var(--sub)}
+.cdchip b{font-size:22px;color:var(--acc)}
+.map2d{position:relative;flex:1;min-height:220px;border-radius:22px;overflow:hidden;padding:0;margin-bottom:10px}
+.map2d svg{display:block;width:100%;height:100%}
+.map2d .g2{fill:#6aa3b3;font-size:30px;font-weight:700;font-family:"Zen Maru Gothic",sans-serif}
+.map2d .g2.s{font-size:24px}
+.map2d .l2{fill:#0d3445;font-size:30px;font-weight:700;font-family:"Zen Maru Gothic",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:9px;stroke-linejoin:round}
+.map2d .l2s{fill:#4f7584;font-size:22px;font-family:"Zen Maru Gothic",sans-serif;paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round}
+.map2d .p2{transition:opacity .5s}
+.map2d circle[data-s]{transition:opacity .2s}
+#replay2{position:absolute;right:10px;bottom:10px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:var(--sea);font:inherit;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(14,147,173,.2)}
+.keys .key{padding:10px 12px}.keys .key b{font-size:22px}
+.stays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:10px}
+.stay{padding:16px 16px 14px;position:relative}
+.stay.base{border:2px solid var(--acc)}
+.stay .sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stay h3{margin:0;font-size:17px}
+.stay .st{font-size:12px;color:var(--sea);font-weight:700}
+.stay .bd{display:inline-block;margin-top:4px;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 8px}
+.stay .sp{margin-top:6px}.stay .sp b{font-size:22px}.stay .sp span{font-size:12px;color:var(--sub);margin-left:4px}
+.stay .bar{position:relative;height:8px;border-radius:99px;background:rgba(14,147,173,.12);margin:6px 0 8px}
+.stay .bar i{position:absolute;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#14b3cf,#0a7f99)}
+.stay ul{margin:0;padding-left:1.1em;font-size:14px}
+.stay .wn{margin:6px 0 4px;font-size:12px;color:#c4472d}
+.stay a{font-size:13px;font-weight:700}
+
+.draft{margin-left:8px;font-size:12px;color:var(--sub)}
+.map2d .fam{font-weight:700;fill:#c07a12}
+
+.prem{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.prem span{font-size:12px;color:var(--sub);background:rgba(255,255,255,.55);border:1px solid #fff;border-radius:999px;padding:3px 10px}
+.carbox{padding:14px 16px}
+.ch{display:flex;flex-direction:column;margin-bottom:10px}
+.ch b{font-size:16px}.ch span{font-size:12px;color:var(--sub)}
+.carv{position:relative;margin:0 auto;width:min(230px,100%);border-radius:46px 46px 30px 30px;background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 85%,#fff),var(--cc));padding:10px 12px 12px;box-shadow:0 12px 24px rgba(13,52,69,.18),inset 0 2px 0 rgba(255,255,255,.5)}
+.carv .hood{height:30px;margin:0 18px 8px;border-radius:22px 22px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(200,235,245,.9))}
+.carv .cabin{background:rgba(255,255,255,.92);border-radius:18px;padding:10px 8px;display:grid;gap:10px}
+.carv .row{display:flex;justify-content:space-around;gap:4px}
+.carv .trunk{height:14px;margin:8px 24px 0;border-radius:6px;background:rgba(255,255,255,.35)}
+.pp{display:flex;flex-direction:column;align-items:center;gap:2px;width:62px}
+.pp i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#3cc0d8,#0e93ad);display:grid;place-items:center}
+.pp i svg{width:24px;height:24px;fill:#fff}
+.pp span{font-size:12px;font-weight:700;color:var(--ink)}
+.pp.tbd i{background:#fff;border:2px dashed var(--acc)}.pp.tbd i svg{fill:var(--acc)}
+.pp.kid i{width:32px;height:32px;margin:4px 0}.pp.kid i svg{width:18px;height:18px}
+/* 高さを揃える */
+.tl li{align-items:start}
+.tl .t{line-height:30px}
+.tl .x{padding-top:4px;line-height:1.45}
+.tl li:not(:last-child)::after{top:34px}
+.keys .key{min-height:86px;justify-content:center}
+.keys .key b{font-size:22px;line-height:1.2;font-family:Fraunces,"Zen Maru Gothic",sans-serif}
+.stay .sh{align-items:center}
+.trains li{align-items:center}
+
+.dinners{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 6px}
+.dinners::-webkit-scrollbar{display:none}
+.dn{flex:0 0 72%;max-width:260px;scroll-snap-align:start;padding:14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:2px;border-radius:18px}
+.dn .dt{align-self:flex-start;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 8px;margin-bottom:4px}
+.dn b{font-size:16px}.dn .dd{font-size:12px;color:var(--sub)}
+.dn ul{margin:6px 0 0;padding-left:1.1em;font-size:13px}
+.carv{width:min(200px,100%)}
+
+.rline{list-style:none;margin:4px 0 0;padding:0 0 0 6px;position:relative}
+.rline::before{content:"";position:absolute;left:21px;top:14px;bottom:14px;width:4px;border-radius:4px;background:linear-gradient(180deg,#f0a640,#ff6b4a 20%,#0e93ad 45%,#ff6b4a 70%,#3d6fc0)}
+.rline li{position:relative;padding-left:48px}
+.rline .st{display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:baseline;gap:2px 10px;padding-block:8px}
+.rline .st::before{content:"";position:absolute;left:8px;top:10px;width:22px;height:22px;border-radius:50%;background:#fff;border:5px solid var(--ink);box-sizing:border-box}
+.rline .st.end::before{border-color:var(--acc)}
+.rline .st b{font-size:18px}
+.rline .st .tm{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:18px;color:var(--sea)}
+.rline .st .ds{grid-column:1/-1;font-size:13px;color:var(--sub)}
+.rline .lg{display:flex;align-items:center;gap:8px;padding-block:6px;font-size:13px;color:var(--sub)}
+.rline .lg .ic{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:999px;padding:2px 8px}
+.rline .lg.fe .ic{background:#0a8fae}.rline .lg.tr .ic{background:#3d6fc0}
+.rline .lg.pre{opacity:.9}
+
+.scene{flex:1;min-height:180px;border-radius:24px;overflow:hidden;margin:4px 0 12px;border:1px solid #fff;box-shadow:0 14px 34px rgba(14,147,173,.18)}
+.scene svg{display:block;width:100%;height:100%}
+.scene .ferry{animation:sail 18s linear infinite}
+.scene .bob{animation:bob 2.6s ease-in-out infinite}
+.scene .wave{animation:wv 9s linear infinite}
+.scene .w2{animation-duration:13s}.scene .w3{animation-duration:7s;animation-direction:reverse}
+.scene .gull{animation:gl 6s ease-in-out infinite}.scene .g2{animation-delay:-2s}
+@keyframes sail{from{transform:translate(-60px,140px)}to{transform:translate(460px,140px)}}
+@keyframes bob{50%{transform:translateY(2.5px) rotate(-1.2deg)}}
+@keyframes wv{from{transform:translateX(0)}to{transform:translateX(100px)}}
+@keyframes gl{50%{transform:translate(14px,-6px)}}
+#route .map2d{flex:none;height:290px;margin-bottom:12px}
+
+.carv2{position:relative;width:170px;margin:0 auto}
+.carv2 svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 14px rgba(13,52,69,.2))}
+.carv2 .occ{position:absolute;left:17%;right:17%;top:33%;bottom:12%;display:flex;flex-direction:column;justify-content:space-around}
+.carv2 .row{display:flex;justify-content:space-around;flex-wrap:wrap;gap:4px}
+.carv2 .pp{width:52px}
+.carv2 .pp i{width:34px;height:34px;border-radius:50%}
+.carv2 .pp i svg{width:20px;height:20px;filter:none}
+.carv2 .pp span{font-size:11px}
+.carv2 .pp.kid i{width:28px;height:28px;margin:3px 0}
+.carv2 .pp.kid i svg{width:16px;height:16px}
+.cars{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.carbox{padding:12px 8px}
+.ch{align-items:center;text-align:center}
+
+/* 不自然な改行を防ぐ：日本語は区切りの位置だけで折る */
+.tx,.tl .x,.rsel b,.dn b,.dish,.ch b,.ch span,.rline .lg span,.rline .ds,.rs li,.stay li,.wn,.note,.key .s,.cmp td{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.anc{display:block;height:0}
+.subnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -4px 12px;padding:6px 4px;background:linear-gradient(180deg,rgba(236,249,252,.96),rgba(236,249,252,.85));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.subnav::-webkit-scrollbar{display:none}
+.subnav a{flex:none;min-height:34px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;background:#fff;color:var(--sea);font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 2px 8px rgba(14,147,173,.12)}
+#totop{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:30;width:46px;height:46px;border-radius:50%;border:0;background:var(--sea);box-shadow:0 8px 18px rgba(14,147,173,.35);display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .25s,transform .25s}
+#totop.on{opacity:1;pointer-events:auto;transform:none}
+#totop svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.swipe{align-items:flex-start;transition:height .3s ease}
+.dinners{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:visible;padding:0}
+.dn{flex:none;max-width:none;padding:12px;align-items:flex-start;gap:3px}
+.dn.top{border:2px solid var(--acc)}
+.dn .fi{width:52px;height:52px;border-radius:14px;background:#eaf7fa;display:grid;place-items:center;margin-bottom:4px}
+.dn .fi svg{width:44px;height:44px}
+.dn b{font-size:14px;line-height:1.3}
+.dn .dish{font-size:12px;color:var(--ink);line-height:1.4}
+.dn .meta{font-size:11px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px}
+.dn .meta em{font-style:normal;font-weight:700;color:#fff;background:var(--sea);border-radius:999px;padding:1px 7px}
+.rsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.rsel button{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"md who" "ar ar" "un un";align-items:center;gap:2px 6px;text-align:left;padding:10px 12px;border-radius:16px;border:1px solid #fff;background:var(--glass);color:var(--ink);font:inherit;box-shadow:0 4px 12px rgba(14,147,173,.08);min-height:44px}
+.rsel button[aria-selected=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.rsel .md{grid-area:md;font-size:10px;font-weight:700;color:#fff;border-radius:999px;padding:1px 6px;background:var(--acc)}.rsel .md.t{background:#3d6fc0}
+.rsel b{grid-area:who;font-size:13px;line-height:1.25}
+.rsel .ar{grid-area:ar;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:19px}
+.rsel .un{grid-area:un;font-size:11px;opacity:.75}
+.rdet{padding:14px 16px}
+.rdet .rh{font-size:14px;color:var(--sub)}.rdet .rh b{color:var(--ink);font-size:16px}
+.rs{list-style:none;margin:8px 0 6px;padding:0;border-left:3px solid var(--line)}
+.rs li{position:relative;padding:4px 0 8px 16px;font-size:14px}
+.rs li::before{content:"";position:absolute;left:-7px;top:9px;width:11px;height:11px;border-radius:50%;background:var(--sea);border:2px solid #fff}
+.rs li span{display:inline-block;min-width:96px;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;color:var(--sea);margin-right:6px}
+.cmpwrap{overflow-x:auto;border-radius:16px;background:var(--glass);border:1px solid #fff;box-shadow:0 8px 22px rgba(14,147,173,.1)}
+.cmp{border-collapse:separate;border-spacing:0;font-size:12px;min-width:640px;width:100%}
+.cmp th,.cmp td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+.cmp thead th{font-size:13px;background:rgba(255,255,255,.75)}
+.cmp thead th small{display:block;font-size:10px;color:#fff;background:var(--acc);border-radius:999px;padding:0 6px;width:max-content;margin-top:2px}
+.cmp tbody th{position:sticky;left:0;background:#f2fafc;font-size:12px;z-index:1}
+.cmp thead th:first-child{position:sticky;left:0;background:#f2fafc;z-index:2}
+.cmp td.g{color:#0a7f99;font-weight:700}.cmp td.o{color:var(--ink)}.cmp td.w{color:#c4472d}.cmp td.n{color:var(--sub)}
+.ssel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.ssel::-webkit-scrollbar{display:none}
+.ssel button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #fff;background:var(--glass);color:var(--ink);font:inherit;font-size:13px;font-weight:700}
+.ssel button[aria-selected=true]{background:var(--sea);color:#fff}
+#route .routepad{height:auto;display:block}
+.subnav{flex:none}
+
+.pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 72px;margin:4px 0 12px;border-radius:22px;overflow:hidden;background:linear-gradient(135deg,#ffffff 0%,#eaf8fb 55%,#d9f2f7 100%);border:1px solid #fff;box-shadow:0 16px 36px rgba(14,147,173,.20)}
+.pass::before,.pass::after{content:"";position:absolute;right:62px;width:20px;height:20px;border-radius:50%;background:#e2f4f8;z-index:2}
+.pass::before{top:-10px}.pass::after{bottom:-10px}
+.pmain{padding:16px 16px 14px;display:grid;gap:12px}
+.ptop{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.04em}
+.proute{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:8px}
+.proute>div{display:flex;flex-direction:column}
+.proute .r{text-align:right;align-items:flex-end}
+.proute .code{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(26px,8vw,34px);line-height:1;color:var(--ink);letter-spacing:.02em}
+.proute b{font-size:12px;color:var(--sub);margin-top:2px}
+.proute .t{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:18px;color:var(--sea)}
+.pway{align-items:center;padding-bottom:20px}
+.pway svg{width:100%;height:18px;fill:none;stroke:var(--sea);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pway span{font-size:11px;color:var(--sub)}
+.pfoot{display:flex;gap:18px;border-top:1px dashed rgba(14,147,173,.35);padding-top:10px}
+.pfoot div{display:flex;flex-direction:column}
+.pfoot span{font-size:11px;color:var(--sub)}
+.pfoot b{font-size:15px}
+.pstub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(180deg,#14b3cf,#0a7f99);color:#fff;border-left:2px dashed rgba(255,255,255,.7)}
+.pstub span{font-size:11px;letter-spacing:.1em;opacity:.85}
+.pstub b{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-size:34px;line-height:1}
+.pass .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.65) 48%,transparent 60%);transform:translateX(-100%);animation:shine 5.5s ease-in-out 1.2s infinite}
+@keyframes shine{0%{transform:translateX(-100%)}35%,100%{transform:translateX(100%)}}
+.pass{flex:none}
+.homepad .keys{flex:none}
+
+.stay .dh{display:flex;gap:12px;align-items:center}
+.stay .dh .fi{flex:none;width:56px;height:56px;border-radius:16px;background:#eaf7fa;display:grid;place-items:center}
+.stay .dh .fi svg{width:46px;height:46px}
+.stay .dh .sp b{font-size:15px;font-family:"Zen Maru Gothic",sans-serif}
+#dcmp{min-width:560px}
+#a-din~.cmpwrap{margin-bottom:10px}
+
+/* 見出し */
+.vh{position:relative;padding:6px 2px 14px;overflow:hidden}
+.vh .wm{position:absolute;right:-6px;top:-4px;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:800;font-size:64px;line-height:1;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.2px rgba(14,147,173,.16);white-space:nowrap;pointer-events:none}
+.vh .ey{position:relative;display:inline-flex;align-items:center;gap:8px;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:12px;letter-spacing:.22em;color:var(--sea)}
+.vh .ey::before{content:"";width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--sea),var(--acc))}
+.vh h2{position:relative;margin:4px 0 2px;font-size:36px;line-height:1.1;font-weight:900;letter-spacing:.02em;background:linear-gradient(100deg,#0b5f74 0%,#0e93ad 55%,#3fc1d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vh p{position:relative;margin:0;font-size:13px;color:var(--sub);font-weight:500}
+/* 切り替えバー：今見ている場所が色で分かる */
+.subnav{position:sticky;top:8px;z-index:6;display:flex;gap:0;margin:0 0 16px;padding:4px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:0 8px 22px rgba(14,147,173,.16);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);overflow:hidden}
+.subnav a{position:relative;z-index:1;flex:1 1 0;min-width:0;min-height:38px;justify-content:center;padding:0 4px;background:none;box-shadow:none;border-radius:999px;color:var(--sub);font-size:13px;white-space:nowrap;transition:color .3s}
+.subnav a.on{color:#fff}
+.subnav .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:linear-gradient(135deg,#14b3cf,#0a7f99);box-shadow:0 4px 12px rgba(14,147,173,.35);transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1)}
+.flash{animation:flash 1.1s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,107,74,.0)}25%{box-shadow:0 0 0 4px rgba(255,107,74,.35)}100%{box-shadow:0 0 0 0 rgba(255,107,74,0)}}
+/* スクロールで現れる */
+.rv{transition:opacity .5s ease,transform .5s ease}
+.rv:not(.in){opacity:0;transform:translateY(16px)}
+/* 乗船券 */
+.passw{flex:none;margin:4px 0 12px;filter:drop-shadow(0 14px 20px rgba(14,147,173,.18))}
+.passw .pass{margin:0;box-shadow:none;-webkit-mask:radial-gradient(circle 10px at calc(100% - 72px) 0,transparent 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 72px) 100%,transparent 97%,#000) bottom/100% 51% no-repeat;mask:radial-gradient(circle 10px at calc(100% - 72px) 0,transparent 97%,#000) top/100% 51% no-repeat,radial-gradient(circle 10px at calc(100% - 72px) 100%,transparent 97%,#000) bottom/100% 51% no-repeat}
+.passw .pass::before,.passw .pass::after{display:none}
+
+.who{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding:2px}
+.who::-webkit-scrollbar{display:none}
+.who button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 5px;border-radius:999px;border:1px solid #fff;background:var(--glass);color:var(--ink);font:inherit;font-size:13px;font-weight:700;box-shadow:0 3px 10px rgba(14,147,173,.08);transition:background .25s,color .25s}
+.who button i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff;background:var(--c)}
+.who button[aria-selected=true]{background:var(--c);color:#fff;border-color:var(--c);box-shadow:0 6px 16px rgba(14,147,173,.25)}
+.who button[aria-selected=true] i{background:rgba(255,255,255,.28)}
+.tl .sj{font-style:normal;color:var(--sea);margin-right:6px}
+.tl li.me .sj{color:var(--me,var(--sea))}
+.tl li.me .dot{background:var(--me,var(--sea));color:#fff}
+.tl li.me .dot svg{stroke:#fff}
+.jcmp{padding:6px 12px}
+.jcmp .jh,.jcmp .jrow{display:grid;grid-template-columns:76px 1fr 1fr;gap:8px;align-items:center}
+.jcmp .jh{font-size:11px;color:var(--sub);padding:6px 0;border-bottom:1px solid var(--line)}
+.jcmp .jrow{width:100%;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;padding:10px 0;min-height:52px}
+.jcmp .jrow:last-child{border-bottom:0}
+.jcmp .jrow b{font-size:14px;color:var(--c)}
+.jcmp .jrow span{font-size:11px;color:var(--sub);display:flex;flex-direction:column}
+.jcmp .jrow i{font-style:normal;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:17px;color:var(--ink)}
+.jcard{padding:14px 16px;margin-bottom:10px;border-left:4px solid var(--c)}
+.jcard .jt{font-size:13px;color:var(--sub)}
+.jcard .jt b{font-size:16px;color:var(--ink);margin-left:4px}
+.jcard .tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:999px;padding:1px 8px}
+.jcard .tag.b{background:var(--ink)}
+.jcard .rs li small{display:block;font-size:12px;color:var(--sub)}
+.jcard .rs li::before{background:var(--c)}
+
+/* ---- 書体と「海から夕日へ」のグラデーション ---- */
+:root{--sunset:linear-gradient(100deg,#0a7f99 0%,#14b3cf 42%,#ffb36a 78%,#ff7a59 100%)}
+body{font-weight:500}
+.num,.tl .t,.rs li span,.cmp td,.jcmp .jrow i{font-variant-numeric:lining-nums tabular-nums}
+.title .en{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:900;font-style:italic;font-variation-settings:"opsz" 144;letter-spacing:-.035em;background:var(--sunset);-webkit-background-clip:text;background-clip:text;padding-right:.08em}
+.title .jp{font-weight:900;letter-spacing:.12em}
+.when{flex-wrap:nowrap;white-space:nowrap;gap:0 6px}
+.when .num{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:800;font-size:clamp(22px,7.2vw,44px);letter-spacing:-.01em}
+.when small{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-size:clamp(11px,3.2vw,15px)}
+.when i{width:clamp(14px,4vw,26px);flex:none}
+.vh h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.04em}
+.vh .ey{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-weight:700;letter-spacing:.14em}
+.vh .wm{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-weight:900;-webkit-text-stroke:1.2px rgba(255,138,106,.18)}
+.vh .ey::before{background:var(--sunset)}
+.subnav .ind{background:linear-gradient(120deg,#14b3cf,#0a7f99 55%,#ff8a6a 130%)}
+.proute .code{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-weight:900;background:var(--sunset);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pstub{background:linear-gradient(180deg,#14b3cf,#0a7f99 60%,#ff8a6a 140%)}
+h3.sub{font-weight:900}
+/* 人の切り替え：5人が1行に収まる */
+.who{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible}
+.who button{flex-direction:column;justify-content:center;gap:3px;min-height:64px;padding:6px 2px;border-radius:18px;font-size:12px}
+.who button span{white-space:nowrap}
+/* 人ごとの行き・帰り：時刻と内容を横に並べる */
+.jcard .rs li{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:baseline}
+.jcard .rs li>span:first-child{min-width:0;margin:0}
+.jcard .rs li>span:last-child{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;color:var(--ink);display:block;min-width:0}
+/* ---- PC：スマホの画面を中央に置き、まわりを海の背景に ---- */
+@media (min-width:760px){
+  body{background:radial-gradient(60% 50% at 85% 10%,rgba(255,179,106,.35),transparent 70%),radial-gradient(70% 60% at 10% 90%,rgba(20,179,207,.30),transparent 70%),linear-gradient(160deg,#c7eef6,#eaf8fb 50%,#fde9dd);align-items:center;padding:24px 0}
+  body::before{content:"REVIVAL";position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-weight:900;font-size:22vw;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:2px rgba(14,147,173,.10);pointer-events:none;white-space:nowrap}
+  #views,.tabbar{width:440px;max-width:100%}
+  #views{border-radius:32px 32px 0 0;background:linear-gradient(180deg,#d4f1f8 0%,#eef9fc 35%,#f8fdfe 70%,#e4f6fa 100%);box-shadow:0 30px 80px rgba(10,80,100,.25);overflow:hidden}
+  .tabbar{border-radius:0 0 32px 32px;box-shadow:0 30px 60px rgba(10,80,100,.22)}
+  #totop{right:calc(50% - 220px + 14px);bottom:calc(24px + 84px)}
+  #skel{left:50%;right:auto;width:440px;transform:translateX(-50%);top:24px;bottom:24px;border-radius:32px}
+  .title .en{font-size:96px}
+  .when .num{font-size:32px}
+}
+/* スケルトン */
+#skel{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#d4f1f8,#f4fbfd 60%);padding:calc(20px + env(safe-area-inset-top,0px)) max(5vw,16px) 0;display:flex;flex-direction:column;gap:14px;transition:opacity .45s ease}
+#skel.out{opacity:0;pointer-events:none}
+#skel .sk{border-radius:14px;background:linear-gradient(100deg,rgba(255,255,255,.4) 20%,rgba(255,255,255,.95) 40%,rgba(255,255,255,.4) 60%) 0 0/250% 100%,rgba(14,147,173,.12);animation:sh 1.2s linear infinite}
+#skel .row{display:flex;gap:8px}
+@keyframes sh{from{background-position:100% 0}to{background-position:-50% 0}}
+
+/* hero */
+.hero{position:relative;background:radial-gradient(110% 60% at 90% 0%,#fff 0%,rgba(255,255,255,0) 60%),linear-gradient(170deg,#bdeaf4,#e2f6fa 60%,rgba(244,251,253,0));padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.title{margin:6px 0 10px;line-height:.95}
+.title .jp{display:block;font-size:clamp(20px,5.4vw,30px);font-weight:700;letter-spacing:.06em;color:var(--ink)}
+.title .en{display:block;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(64px,19vw,132px);letter-spacing:-.02em;background:linear-gradient(100deg,#0a7f99 0%,#14b3cf 45%,#ff8a6a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:4px}
+.when{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin:2px 0 4px}
+.when .num{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(28px,8vw,44px);line-height:1;color:var(--ink)}
+.when small{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:14px;color:var(--acc);margin-right:2px}
+.when i{display:inline-block;width:26px;height:2px;background:var(--ink);opacity:.5;transform:translateY(-8px)}
+.where{font-weight:700;font-size:16px;color:var(--ink);margin-bottom:12px}
+.where i{font-style:normal;color:var(--sea);margin:0 4px}
+.where em{font-style:normal;font-weight:400;color:var(--sub);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{border:1px solid #fff;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:4px 12px;font-size:14px}
+.map3d{position:relative;margin-top:12px;height:clamp(360px,100vw,600px);border-radius:24px;overflow:hidden;background:linear-gradient(180deg,#ffffff 0%,#dff5fa 45%,#bfe9f3 100%);border:1px solid #fff;box-shadow:0 20px 44px rgba(14,147,173,.22);touch-action:pan-y;cursor:grab}
+.map3d canvas{display:block;width:100%;height:100%}
+.map3d svg.flat{display:block;width:100%;height:100%}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);opacity:0;transition:opacity .5s}
+.pin.on{opacity:1}
+.pin .card{background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #fff;border-radius:10px;padding:3px 9px;box-shadow:0 6px 16px rgba(14,90,110,.25);text-align:center;white-space:nowrap;line-height:1.25}
+.pin .card b{display:block;font-size:13px}
+.pin .card span{display:block;font-size:11px;color:var(--sub)}
+.pin.end .card{background:var(--acc);border-color:var(--acc);color:#fff}.pin.end .card span{color:#ffe6df}
+.mk{position:absolute;left:0;top:0;width:34px;height:34px;margin:-44px 0 0 -17px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 8px 18px rgba(14,90,110,.35);display:grid;place-items:center;opacity:0;transition:opacity .3s}
+.mk.on{opacity:1}.mk svg{width:20px;height:20px}.mk path{fill:#fff}
+.mapbar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #fff;border-radius:16px;color:var(--sub);font-size:12px}
+.leg{display:inline-flex;align-items:center;gap:6px}
+.leg i{width:18px;height:0;border-top:4px solid var(--acc);display:inline-block;border-radius:2px}
+.leg i.lf{border-top-color:#0a8fae}.leg i.lt{border-top-color:#3d6fc0}
+#replay{margin-left:auto;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--sea);color:#fff;font:inherit;font-weight:700;font-size:13px;box-shadow:0 6px 14px rgba(14,147,173,.3)}
+#replay:focus-visible,.seg button:focus-visible,.tabbar a:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+.drag-hint{position:absolute;top:12px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--sub);background:rgba(255,255,255,.7);border-radius:999px;padding:3px 10px;pointer-events:none;transition:opacity .6s}
+.pay{margin-top:16px;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid #fff;border-radius:20px;box-shadow:0 10px 30px rgba(14,147,173,.15)}
+.pay .k{font-size:14px;color:var(--sub)}
+.pay .v{font-size:clamp(40px,7vw,56px);font-weight:700;line-height:1;color:var(--acc)}
+.pay .v small{font-size:18px;color:var(--ink);margin-left:4px}
+.pay .s{font-size:13px;color:var(--sub)}
+
+/* days */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #fff;border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--sub);font:inherit;font-weight:700;font-size:15px}
+.seg button[aria-selected=true]{background:var(--sea);color:#fff;box-shadow:0 4px 12px rgba(14,147,173,.3)}
+.swipe{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.swipe::-webkit-scrollbar{display:none}
+.swipe>.day{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:20px}
+.day h3{display:flex;align-items:baseline;gap:10px;margin:0 0 12px;font-size:17px}
+.day h3 .num{font-size:30px;color:var(--sea)}
+.day.d2 h3 .num{color:var(--acc)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:58px 30px minmax(0,1fr);align-items:center;gap:8px;padding:7px 0;position:relative}
+.tl .t{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:15px;color:var(--sub);text-align:right}
+.tl .dot{width:30px;height:30px;border-radius:50%;background:#e0f5fa;display:grid;place-items:center;position:relative;z-index:1}
+.tl .dot svg{width:16px;height:16px;stroke:var(--sea);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.d2 .tl .dot svg{stroke:var(--acc)}
+.tl li:not(:last-child)::after{content:"";position:absolute;left:calc(58px + 8px + 14px);top:36px;bottom:-8px;width:2px;background:var(--line)}
+.tl .x{font-weight:700}.tl .x small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.hint{text-align:center;margin-top:8px}
+
+/* return */
+.ret{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.rc{padding:18px 20px}
+.rc .who{font-size:14px;color:var(--sub);margin-bottom:6px}
+.trains{list-style:none;margin:0;padding:0}
+.trains li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:baseline;padding:8px 10px;border-radius:12px}
+.trains li .tm{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
+.trains li .tm span{color:var(--sub);font-weight:500;margin:0 4px}
+.trains li .nm{font-size:13px;color:var(--sub)}
+.trains li.go{background:var(--acc);color:#fff}.trains li.go .tm span,.trains li.go .nm{color:#ffe6df}
+.trains li.no{opacity:.5}
+.rc .big{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-size:30px;font-weight:700;line-height:1.1}
+.rc .s{font-size:13px;color:var(--sub)}
+
+/* cars */
+.cars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.carbox{padding:18px}
+.carbox h3{margin:0 0 2px;font-size:17px}
+.carbox .s{font-size:13px;color:var(--sub);margin-bottom:12px}
+.seats{display:flex;flex-wrap:wrap;gap:10px}
+.seat{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--sub);width:60px;text-align:center}
+.seat i{width:44px;height:44px;border-radius:50%;background:linear-gradient(160deg,#3cc0d8,#0e93ad);display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:13px;box-shadow:0 4px 10px rgba(14,147,173,.3)}
+.seat.tbd i{background:rgba(255,255,255,.7);border:2px dashed var(--acc);color:var(--acc);box-shadow:none}
+.seat.kid i{width:34px;height:34px;margin-top:5px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend b{width:14px;height:14px;border-radius:50%;background:var(--sea);display:inline-block}
+.legend b.t{background:transparent;border:2px dashed var(--acc)}
+
+/* money */
+.stack{display:flex;height:64px;border-radius:16px;overflow:hidden;border:2px solid #fff;box-shadow:0 10px 26px rgba(14,147,173,.18)}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden}
+.mlab{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 16px;margin-top:16px}
+.mlab div{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.mlab i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:5px}
+.mlab b{display:block;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-size:18px}
+.own{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.own span{background:var(--glass);border:1px solid #fff;border-radius:999px;padding:5px 12px;font-size:13px}
+
+/* todo */
+.todo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;list-style:none;padding:0;margin:0}
+.todo li{padding:12px 14px 12px 44px;position:relative;font-weight:700;border-radius:16px}
+.todo li::before{content:"";position:absolute;left:14px;top:15px;width:18px;height:18px;border:2px solid var(--sea);border-radius:5px;background:#fff}
+.todo li small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.foot{font-size:12.5px;color:var(--sub);line-height:1.6}
+.foot p{margin:0 0 8px}
+a{color:var(--sea)}
+
+/* bottom nav */
+.tabbar{position:relative;flex:none;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid #fff;box-shadow:0 -6px 20px rgba(14,147,173,.10);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:50px;justify-content:center;font-size:11px;color:var(--sub);text-decoration:none;border-radius:12px}
+.tabbar a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a.on{color:var(--acc);font-weight:700}
+
+/* 後から読まれる設定より優先させる */
+#home .when{flex-wrap:nowrap;white-space:nowrap;gap:0 5px}
+#home .when .num{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:800;font-size:clamp(20px,6.6vw,40px);letter-spacing:-.015em}
+#home .when small{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-size:clamp(10px,3vw,14px);margin-right:0}
+#home .when i{width:clamp(12px,3.6vw,24px);flex:none;transform:translateY(-.35em)}
+#home .title .en{font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:900;font-style:italic;letter-spacing:-.035em;background:var(--sunset);-webkit-background-clip:text;background-clip:text;padding-right:.1em;font-size:clamp(60px,19vw,120px)}
+.ptop{flex-wrap:wrap;gap:2px 10px}
+.pway span{white-space:nowrap}
+.proute .code{font-size:clamp(22px,7.4vw,32px)}
+.jcard .rs li{grid-template-columns:100px minmax(0,1fr)}
+.jcard .rs li>span:first-child{font-size:14px}
+@media (min-width:760px){ #home .title .en{font-size:92px} #home .when .num{font-size:30px} }
+
+/* 書体をそろえる */
+button,input,select,textarea{font-family:inherit}
+svg text{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+/* 切り替えバー：下の中身が透けて重ならないように */
+.subnav{background:rgba(255,255,255,.96);margin-bottom:18px}
+.vh{padding-bottom:12px}
+#a-ret{scroll-margin-top:80px}
+/* 人の切り替え：丸を小さくして、すっきり */
+.who{gap:6px;margin-top:4px}
+.who button{min-height:56px;gap:4px;padding:6px 2px;border-radius:16px}
+.who button i{width:22px;height:22px;font-size:11px}
+.subnav{top:0;border-radius:0 0 22px 22px;margin-left:-16px;margin-right:-16px;padding:8px 20px;border:0;border-bottom:1px solid #fff}
+.subnav .ind{top:8px;bottom:8px}
+.swipe{overflow-x:hidden;touch-action:pan-y;scroll-snap-type:none}
+.tl .t{white-space:nowrap}
+.tl .x{word-break:keep-all;overflow-wrap:break-word;line-break:strict}
+.who button{transition:background .3s ease,color .3s ease,transform .2s ease,box-shadow .3s ease}
+.who button:active{transform:scale(.96)}
+.swap{animation:swapin .42s cubic-bezier(.2,.8,.2,1)}
+.swap .tl li,.swap .jcard{animation:swapin .45s cubic-bezier(.2,.8,.2,1) both}
+.swap .tl li:nth-child(2){animation-delay:.03s}.swap .tl li:nth-child(3){animation-delay:.06s}.swap .tl li:nth-child(4){animation-delay:.09s}.swap .tl li:nth-child(5){animation-delay:.12s}.swap .tl li:nth-child(n+6){animation-delay:.15s}
+.swap .jcard+.jcard{animation-delay:.08s}
+@keyframes swapin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rp[hidden]{display:none}
+.mlg{list-style:none;margin:10px 0 14px;padding:12px 14px;border-radius:18px;background:var(--glass);border:1px solid #fff;display:grid;gap:7px}
+.mlg li{display:grid;grid-template-columns:36px 52px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px}
+.mlg svg{width:36px;height:10px}
+.mlg b{font-size:13px}
+.mlg span{color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+.jcmp .jrow .md{display:inline-block;width:max-content;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--sea);border-radius:999px;padding:0 7px;margin-bottom:2px}
+.tl .x{overflow-wrap:anywhere}
+@media (max-width:360px){ .tl li{grid-template-columns:46px 26px minmax(0,1fr);gap:6px} .tl .t{font-size:13px} .tl .dot{width:26px;height:26px} .tl li:not(:last-child)::after{left:calc(46px + 6px + 12px)} .tl .x{font-size:14px} .tl .x small{font-size:12px} .swipe>.day{padding:16px 12px} }
+details.more{margin:10px 0 4px}
+details.more summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:var(--glass);border:1px solid #fff;color:var(--sea);font-weight:700;font-size:13px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"▾";font-size:11px;transition:transform .25s}
+details.more[open] summary::after{transform:rotate(180deg)}
+details.more[open] .cmpwrap{margin-top:10px}
+.fb{margin:12px 0 6px;padding:14px 16px;border-left:4px solid var(--acc)}
+.fb>b{font-size:14px;color:#c4472d}
+.fb .rs li{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline}
+.fb .rs li>span:first-child{min-width:0;margin:0;color:var(--acc)}
+.fb .rs li>span:last-child{font-weight:700}
+.fb .rs li small{display:block;font-weight:500;font-size:12px;color:var(--sub)}
+.fb .rs li::before{background:var(--acc)}
+.ver{flex:none;margin:14px 0 4px;text-align:center;font-size:11px;color:var(--sub);letter-spacing:.06em}
+#route .map2d{height:auto;aspect-ratio:1000/951}
+.cmp thead th.pick{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(14,147,173,.35);text-underline-offset:4px}
+details.more{scroll-margin-top:70px}
+details.more .ssel{margin-top:12px}
+#route .map2d{height:auto;aspect-ratio:1000/951}
+#replay3{position:absolute;right:12px;bottom:12px}
+#replay3{position:absolute;right:10px;bottom:10px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.85);color:var(--sea);font:inherit;font-weight:700;font-size:13px;box-shadow:0 4px 12px rgba(14,147,173,.2)}
+.jcard .tl{margin-top:6px}
+.jcard .tl+.tl{margin-top:0}
+/* 乗船券：真ん中は船のアイコンだけにして詰める */
+.proute{grid-template-columns:auto minmax(48px,1fr) auto;align-items:center;gap:6px}
+.pway{padding:0 0 18px;justify-content:center}
+.pway svg{width:100%;max-width:120px;height:40px;margin:0 auto;display:block}
+.pway svg path{fill:none;stroke:var(--sea);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pway svg .wv{stroke:#8fd6e6;stroke-width:2}
+.pway svg .sh{fill:var(--sea);stroke:none}
+.pmain{gap:10px;padding:14px 16px 12px}
+.pfoot{padding-top:8px}
+.ver{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 6px;font-size:11px;color:var(--sub)}
+.ver .vb{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid #fff;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-style:italic;font-weight:700;font-size:12px;color:var(--ink);box-shadow:0 2px 8px rgba(14,147,173,.1)}
+.ver .vb i{width:6px;height:6px;border-radius:50%;background:var(--sunset)}
+.ver .vd{letter-spacing:.04em}
+.ver .vd+.vd::before{content:"・";margin-right:8px;opacity:.6}
+.pway{padding:0 4px 20px}
+.pway i{display:block;position:relative;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(14,147,173,.25),var(--sea) 60%,#ff8a6a)}
+.pway i::before{content:"";position:absolute;left:-2px;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid rgba(14,147,173,.45);box-sizing:border-box}
+.pway i::after{content:"";position:absolute;right:-1px;top:-4px;border-left:9px solid #ff8a6a;border-top:5px solid transparent;border-bottom:5px solid transparent}
+.proute .pway{display:block;align-self:center;padding:0 6px 22px}
+.pway i{width:100%;min-width:40px}
+.alert{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 12px;padding:8px 12px;border-radius:14px;background:rgba(255,138,106,.12);border:1px solid rgba(255,138,106,.35);font-size:12px;color:#a8432a}
+.alert b{font-size:11px;color:#fff;background:#ff7a59;border-radius:999px;padding:1px 8px}
+.slides{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:stretch;overscroll-behavior-x:contain;margin:0 -2px;padding:2px 2px 6px}
+.slides::-webkit-scrollbar{display:none}
+.slides .slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:0 2px;box-sizing:border-box;display:flex}
+.slides .slide>.stay{flex:1;margin:0}
+details.more .slides{margin-top:4px}
+.cmp th small.asof{display:block;font-size:9.5px;font-weight:500;color:var(--sub)}
+.stay .av{margin:10px 0 6px;padding:10px 12px;border-radius:14px;background:rgba(14,147,173,.06);display:grid;gap:5px}
+.stay .av b{font-size:12px;display:flex;align-items:baseline;gap:6px}
+.stay .av b small{font-size:10px;font-weight:500;color:var(--sub)}
+.stay .av span{display:grid;grid-template-columns:18px 64px minmax(0,1fr);align-items:baseline;font-size:13px;font-weight:700}
+.stay .av i{font-style:normal}
+.stay .av em{font-style:normal;font-weight:500;font-size:12px;color:var(--sub);word-break:keep-all;overflow-wrap:anywhere}
+.stay .av .g i{color:#0a7f99}.stay .av .w i{color:#c4472d}.stay .av .n i{color:#b88a1a}
+.own2{margin:12px 0 4px;padding:14px 16px}
+.own2>b{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.own2>b small{font-size:11px;font-weight:500;color:var(--sub)}
+.own2 ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.own2 li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:baseline;font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+.own2 li span{font-size:11px;font-weight:700;color:#fff;background:var(--sea);border-radius:999px;padding:1px 8px;text-align:center}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px;padding:4px;border-radius:18px;background:rgba(255,255,255,.6);border:1px solid #fff}
+.plan button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:46px;border:0;border-radius:14px;background:none;color:var(--sub);font:inherit;transition:background .25s,color .25s}
+.plan button b{font-size:13px}.plan button small{font-size:11px;font-family:Fraunces,"Zen Maru Gothic",sans-serif;font-weight:700}
+.plan button[aria-selected=true]{background:linear-gradient(120deg,#14b3cf,#0a7f99 60%,#ff8a6a 140%);color:#fff;box-shadow:0 4px 12px rgba(14,147,173,.3)}
+.fb[hidden]{display:none}
+.proute .code{display:inline-block;padding-right:.14em;margin-right:-.06em;overflow:visible}
+.proute>div{min-width:max-content}
+.proute{grid-template-columns:auto minmax(24px,1fr) auto}
+.proute .code{font-size:clamp(20px,6.6vw,32px)}
+.pway i{min-width:24px}
+/* 矢印をIRAGOとTOBAのちょうど真ん中に */
+.proute{grid-template-columns:max-content 1fr max-content;column-gap:0}
+.proute .code{padding-right:.1em;margin-right:0}
+.proute .r .code{padding-right:.06em}
+.proute .pway{align-self:start;margin-top:calc(clamp(20px,6.6vw,32px)*.5);padding:0 14%}
+.proute .pway i{width:100%}
+/* 案・人の切り替えを上に固定 */
+.selbar{position:sticky;top:0;z-index:5;margin:0 -16px 10px;padding:8px 16px 8px;background:linear-gradient(180deg,rgba(226,245,250,.97),rgba(236,249,252,.93));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:0 0 20px 20px;transition:box-shadow .25s}
+.selbar.stuck{box-shadow:0 8px 18px rgba(14,147,173,.16)}
+.selbar .plan{margin-bottom:6px}
+.selbar .who{margin:0}
+.selbar.stuck .plan button{min-height:36px}
+.selbar.stuck .plan button small{display:none}
+.selbar.stuck .who button{min-height:44px;flex-direction:row;gap:5px}
+.selbar.stuck .who button i{width:20px;height:20px;font-size:10px}
+#route .selbar{top:54px}
+/* 固定された時は1行にまとめて小さく */
+.selbar .seg{margin:6px 0 0}
+.selbar.stuck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center;padding:6px 12px}
+.selbar.stuck .plan{margin:0;padding:3px;gap:3px;border-radius:14px}
+.selbar.stuck .plan button{min-height:34px;padding:0 10px;border-radius:11px}
+.selbar.stuck .plan button b{font-size:12px}
+.selbar.stuck .plan .lg{display:none}
+.selbar.stuck .who{gap:4px}
+.selbar.stuck .who button{min-height:36px;padding:0;border-radius:12px;gap:4px}
+.selbar.stuck .who button span{font-size:11px}
+.selbar.stuck .seg{grid-column:1/-1;margin:0}
+.selbar.stuck .seg button{min-height:32px;font-size:13px}
+.selbar.stuck .who button span{display:none}
+.selbar.stuck .who button i{width:24px;height:24px;font-size:11px}
+.own2 .og{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:start;margin-top:10px}
+.own2 .og>span{font-size:11px;font-weight:700;color:#fff;background:var(--sea);border-radius:999px;padding:2px 8px;text-align:center}
+.own2 .og ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.own2 .og li{position:relative;padding-left:14px;font-size:13px;white-space:nowrap}
+.own2 .og li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--sea)}
+.view{overflow-anchor:none}
+.sbs{display:block;height:0}
+/* 時刻と見出しの高さをそろえる */
+.tl li{align-items:start}
+.tl .t{line-height:24px;padding-top:3px;font-size:15px}
+.tl .x{line-height:24px;padding-top:3px}
+.tl .x small{line-height:1.45}
+.tl .dot{margin-top:0}
+@media (max-width:360px){ .tl .t{line-height:24px;padding-top:3px} }
+.tl .t{padding-top:5px}
+
+#route .selbar{top:0}
+/* 縮む時の大きさの変化をなめらかに */
+.selbar{transition:padding .3s ease,box-shadow .25s}
+.selbar .plan button,.selbar .who button,.selbar .seg button{transition:min-height .3s ease,padding .3s ease,border-radius .3s ease,background .25s,color .25s,font-size .3s ease}
+.selbar .who button i{transition:width .3s ease,height .3s ease,font-size .3s ease}
+.selbar .who button span{display:block;max-width:6em;overflow:hidden;white-space:nowrap;transition:max-width .3s ease,opacity .2s ease}
+.selbar.stuck .who button span{display:block;max-width:0;opacity:0}
+.selbar .plan button small{display:block;max-height:1.4em;overflow:hidden;transition:max-height .3s ease,opacity .2s ease}
+.selbar.stuck .plan button small{display:block;max-height:0;opacity:0}
+.selbar .plan .lg{display:inline-block;max-width:5em;overflow:hidden;vertical-align:bottom;white-space:nowrap;transition:max-width .3s ease,opacity .2s}
+.selbar.stuck .plan .lg{display:inline-block;max-width:0;opacity:0}
+.selbar.stuck .who button{gap:0}
+/* アイコンの高さを文字の中心にそろえる */
+.tl .dot{margin-top:1px}
+@media (max-width:360px){ .tl .dot{margin-top:3px} }
+/* Day2で中の余白がスクロールされないように */
+.swipe{overflow:hidden}
+/* タブ（Day 1 / Day 2 / 配車）の下に、案・人のバーを固定 */
+#plan .selbar,#route .selbar{top:54px}
+.selbar[hidden],.sbs[hidden]{display:none}
+#plan .ptabs{margin-bottom:10px}
+.hcar{flex:none;margin-top:18px}
+.hcar .cars{margin-top:4px}
+#home .alert{margin:14px 0 0}
+.hcar .cars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hcar .cars>*{min-width:0}
+.hcar .cars h4,.hcar .cars .cn{font-size:14px}
+.hcar .cars .route,.hcar .cars .from{font-size:11px;word-break:keep-all;overflow-wrap:anywhere}
+/* ホームの配車：カードの中に車を収める */
+.hcar .carbox{padding:12px 8px 14px;overflow:hidden}
+.hcar .carv2{width:min(150px,88%)}
+.hcar .carv2 .pp{width:40px}
+.hcar .carv2 .pp i{width:28px;height:28px}
+.hcar .carv2 .pp i svg{width:16px;height:16px}
+.hcar .carv2 .pp span{font-size:10px}
+.hcar .carv2 .pp.kid i{width:24px;height:24px;margin:2px 0}
+.hcar .ch b{font-size:14px}
+.hcar .carv2 .row{flex-wrap:nowrap;gap:0}
+@media (max-width:360px){ .hcar .carv2{width:92%} .hcar .carv2 .pp{width:32px} .hcar .carv2 .pp i{width:24px;height:24px} .hcar .carv2 .pp i svg{width:14px;height:14px} .hcar .carv2 .pp span{font-size:9px} .hcar .carv2 .pp.kid i{width:20px;height:20px} }
+.hcar .carv2 .pp span{white-space:nowrap;letter-spacing:-.02em}
+@media (max-width:360px){ .hcar .carv2 .pp{width:auto;min-width:30px;padding:0 1px} .hcar .carv2 .pp span{font-size:8.5px} }
+/* A案・B案は Day 1 だけ */
+.selbar.d2 .plan{display:none}
+.selbar.d2.stuck{grid-template-columns:1fr}
+/* 比較表を横スクロールなしで1画面に */
+.cmpwrap{overflow:visible}
+.cmp{min-width:0 !important;width:100%;table-layout:fixed}
+.cmp th,.cmp td{white-space:normal;padding:7px 2px}
+.cmp thead th.cc{font-size:11px;font-weight:700;color:var(--sub);text-align:center;background:none}
+.cmp thead th:first-child{width:34%;background:none}
+.cmp tbody th.nm{position:static;text-align:left;padding-left:10px;background:none;cursor:pointer}
+.cmp tbody th.nm b{display:block;font-size:13px;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:rgba(14,147,173,.35);text-underline-offset:3px}
+.cmp tbody th.nm small{display:block;font-size:10.5px;font-weight:500;color:var(--sub);margin-top:1px}
+.cmp tbody tr.base th.nm b{color:var(--acc)}
+.cmp td.sy{text-align:center;font-size:16px;font-weight:700}
+.cmp td.sy.n{color:#9db5be}
+@media (max-width:360px){ .cmp tbody th.nm b{font-size:12px} .cmp td.sy{font-size:14px} .cmp thead th.cc{font-size:10px} }
+/* A案・B案は Day 1 の中に */
+.plan.inday{margin:0 0 12px}
+.day .plan.inday{margin:-4px 0 12px}
+/* 配車：2台の車の高さをそろえる */
+.hcar .carbox{display:flex;flex-direction:column}
+.hcar .carbox .carv2{margin-top:auto}
+/* 人の切り替え：固定された時も左右いっぱいに */
+.selbar.stuck{display:block}
+.selbar.stuck .who{width:100%}
+/* 画面下のA/B切り替え */
+.plan.fab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:3px;padding:4px;margin:0;border-radius:999px;background:rgba(255,255,255,.92);border:1px solid #fff;box-shadow:0 8px 20px rgba(14,147,173,.28);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fabin .25s ease}
+.plan.fab[hidden]{display:none}
+.plan.fab button{min-height:44px;min-width:64px;padding:0 12px;border-radius:999px;flex-direction:column;gap:0}
+.plan.fab button b{font-size:13px}.plan.fab button small{font-size:10px}
+@keyframes fabin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (min-width:760px){ .plan.fab{left:calc(50% - 220px + 14px);bottom:calc(24px + 84px)} }
+.plan.fab{bottom:auto !important;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:14px;box-shadow:0 8px 18px rgba(14,147,173,.18);animation:fabdown .22s ease}
+.plan.fab button{min-height:34px;min-width:0;border-radius:11px;flex-direction:row;gap:6px}
+.plan.fab button b{font-size:12px}.plan.fab button small{font-size:10.5px;display:inline}
+@keyframes fabdown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* 固定されるものは1つの枠にまとめる（人の下にA/B） */
+.selbar .abrow{display:none}
+.selbar.stuck.withab .abrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin:6px 0 0;padding:3px;border-radius:12px;animation:fabdown .22s ease}
+.selbar .abrow button{min-height:32px;border-radius:10px;flex-direction:row;gap:6px;padding:0 6px}
+.selbar .abrow button b{font-size:12px}.selbar .abrow button small{display:inline;font-size:10.5px;max-height:none;opacity:1}
+/* A/B（中のもの）が右に見切れないように */
+.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr);box-sizing:border-box;max-width:100%}
+.plan button{min-width:0;overflow:hidden;padding:0 4px}
+.plan button b,.plan button small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.plan.inday{width:100%}
+.selbar.stuck.withab .abrow button small{display:inline;max-height:none;opacity:1}
+.rp.sl{animation:slideL .38s cubic-bezier(.2,.8,.2,1)}
+.rp.sr{animation:slideR .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes slideL{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+/* ルート・宿ごはんの横並び（旅程と同じ動き） */
+.pw{display:flex;gap:16px;overflow:hidden;align-items:flex-start;transition:height .3s ease;touch-action:pan-y}
+.pw>.rp{flex:0 0 100%;min-width:0;animation:none}
+/* A/B の受け渡しをなめらかに（ぱっと出さず、すっと伸びる） */
+.selbar.stuck .abrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;max-height:0;opacity:0;margin:0;padding:0 3px;overflow:hidden;border-radius:12px;transform:translateY(-6px);transition:max-height .28s cubic-bezier(.2,.8,.2,1),opacity .22s ease,margin .28s ease,padding .28s ease,transform .28s cubic-bezier(.2,.8,.2,1);animation:none}
+.selbar.stuck.withab .abrow{max-height:48px;opacity:1;margin:6px 0 0;padding:3px;transform:none;animation:none}
+/* A/Bは下に重ねて出す（ページの高さを変えないので、がたつかない） */
+.selbar.stuck .abrow{position:absolute;left:0;right:0;top:100%;margin:0 !important;padding:0 12px !important;border-radius:0 0 20px 20px;background:linear-gradient(180deg,rgba(236,249,252,.95),rgba(236,249,252,.93));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.selbar.stuck.withab .abrow{max-height:52px;padding:2px 12px 8px !important;box-shadow:0 8px 18px rgba(14,147,173,.16)}
+.selbar.stuck.withab{border-radius:0;box-shadow:none}
+.selbar.stuck .abrow button{background:rgba(255,255,255,.7)}
+.selbar.stuck .abrow button[aria-selected=true]{background:linear-gradient(120deg,#14b3cf,#0a7f99 60%,#ff8a6a 140%)}
+.selbar.stuck .abrow{transform:translateY(-10px)}
+.selbar.stuck.withab .abrow{transform:none}
+.selbar.stuck .abrow{transform:translateY(14px) scale(.97);transform-origin:50% 0;transition:max-height .01s linear,opacity .2s ease,transform .32s cubic-bezier(.34,1.56,.64,1),padding .01s linear}
+.selbar.stuck.withab .abrow{transform:none}
+/* 地図：選んだ人の線を強調、ほかは薄く */
+.map2d .ln{transition:opacity .3s ease}
+.map2d svg[data-who="yaz"] .ln:not(.w-yaz):not(.w-all),
+.map2d svg[data-who="aoki"] .ln:not(.w-aoki):not(.w-all),
+.map2d svg[data-who="kento"] .ln:not(.w-kento):not(.w-all),
+.map2d svg[data-who="gaku"] .ln:not(.w-gaku):not(.w-all){opacity:.12 !important}
+.map2d svg[data-who="yaz"] path.ln.w-yaz,.map2d svg[data-who="aoki"] path.ln.w-aoki,.map2d svg[data-who="kento"] path.ln.w-kento,.map2d svg[data-who="gaku"] path.ln.w-gaku{filter:drop-shadow(0 0 5px rgba(255,255,255,.95))}
+/* ---- 上の固定バーを1行にまとめる ---- */
+.selbar.stuck{display:flex !important;align-items:center;gap:8px;padding:6px 12px !important;border-radius:0 0 20px 20px !important;box-shadow:0 8px 18px rgba(14,147,173,.16) !important}
+.selbar.stuck .who{flex:1;min-width:0;width:auto}
+.selbar.stuck .abrow{position:static !important;flex:none;width:108px;display:grid !important;grid-template-columns:1fr 1fr;gap:3px;max-height:none !important;margin:0 !important;padding:3px !important;border-radius:12px;background:rgba(255,255,255,.7) !important;box-shadow:none !important;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:0;visibility:hidden;transform:translateY(6px) scale(.96);transition:opacity .22s ease,transform .3s cubic-bezier(.34,1.56,.64,1),visibility 0s .22s}
+.selbar.stuck.withab .abrow{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .3s cubic-bezier(.34,1.56,.64,1),visibility 0s}
+.selbar.stuck .abrow button{min-height:34px;padding:0 2px;border-radius:9px;flex-direction:column;gap:0;background:none}
+.selbar.stuck .abrow button b{font-size:12px;line-height:1.1}
+.selbar.stuck .abrow button small{display:block !important;font-size:9.5px;line-height:1.1;max-height:none;opacity:.85}
+.selbar.stuck .abrow button[aria-selected=true]{background:linear-gradient(120deg,#14b3cf,#0a7f99 60%,#ff8a6a 140%);color:#fff}
+/* Day 2 はA/Bの枠ごと消して、人を広く */
+
+.selbar.stuck .who button{min-height:40px}
+/* A/Bが出ていない時は右を空けない。出る時に人のアイコンがすっと詰まる */
+.selbar.stuck{gap:0 !important}
+.selbar.stuck .abrow{width:0;margin-left:0 !important;padding:3px 0 !important;overflow:hidden;transition:width .32s cubic-bezier(.2,.8,.2,1),margin-left .32s cubic-bezier(.2,.8,.2,1),padding .32s ease,opacity .2s ease,transform .3s cubic-bezier(.34,1.56,.64,1),visibility 0s .32s}
+.selbar.stuck.withab .abrow{width:108px;margin-left:8px !important;padding:3px !important;transition:width .32s cubic-bezier(.2,.8,.2,1),margin-left .32s cubic-bezier(.2,.8,.2,1),padding .32s ease,opacity .25s ease .08s,transform .3s cubic-bezier(.34,1.56,.64,1) .05s,visibility 0s}
+.selbar.stuck .abrow button{white-space:nowrap}
+/* 人のアイコンが詰まる・広がる動きを、よりぬるっと（Day 2 に切り替えた時も同じ動き） */
+.selbar.stuck .abrow{transition:width .5s cubic-bezier(.4,0,.2,1),margin-left .5s cubic-bezier(.4,0,.2,1),padding .5s cubic-bezier(.4,0,.2,1),opacity .25s ease,transform .45s cubic-bezier(.34,1.4,.64,1),visibility 0s .5s !important}
+.selbar.stuck.withab .abrow{transition:width .5s cubic-bezier(.4,0,.2,1),margin-left .5s cubic-bezier(.4,0,.2,1),padding .5s cubic-bezier(.4,0,.2,1),opacity .3s ease .12s,transform .45s cubic-bezier(.34,1.4,.64,1) .08s,visibility 0s !important}
+.selbar.stuck.d2 .abrow{width:0 !important;margin-left:0 !important;padding:3px 0 !important;opacity:0 !important;visibility:hidden !important}
+.selbar .who button{transition:min-height .3s ease,padding .3s ease,border-radius .3s ease,background .25s,color .25s}
+/* 同じぬるっと感のまま、少し速く（約0.32秒） */
+.selbar.stuck .abrow{transition:width .32s cubic-bezier(.4,0,.2,1),margin-left .32s cubic-bezier(.4,0,.2,1),padding .32s cubic-bezier(.4,0,.2,1),opacity .18s ease,transform .3s cubic-bezier(.34,1.4,.64,1),visibility 0s .32s !important}
+.selbar.stuck.withab .abrow{transition:width .32s cubic-bezier(.4,0,.2,1),margin-left .32s cubic-bezier(.4,0,.2,1),padding .32s cubic-bezier(.4,0,.2,1),opacity .2s ease .07s,transform .3s cubic-bezier(.34,1.4,.64,1) .05s,visibility 0s !important}
+/* タブの印・高さの伸び縮みも同じ動きに */
+.subnav .ind{transition:transform .32s cubic-bezier(.4,0,.2,1),width .32s cubic-bezier(.4,0,.2,1) !important}
+.swipe,.pw{transition:height .32s cubic-bezier(.4,0,.2,1) !important}
+</style>
+</head>
+<body>
+<div id="skel" aria-hidden="true">
+  <div class="row"><div class="sk" style="width:58%;height:30px;border-radius:999px"></div><div class="sk" style="width:22%;height:30px;border-radius:999px"></div></div>
+  <div class="sk" style="width:70%;height:42px"></div>
+  <div class="sk" style="height:min(100vw,600px);border-radius:24px"></div>
+  <div class="sk" style="height:84px;border-radius:20px"></div>
+  <div class="sk" style="width:45%;height:26px"></div>
+</div>
+<script>window.__ready=new Promise(r=>{let done=false;const go=()=>{if(done)return;done=true;const s=document.getElementById('skel');if(s){s.classList.add('out');setTimeout(()=>s.remove(),500);}r();};const t0=performance.now();addEventListener('load',()=>{Promise.race([document.fonts?document.fonts.ready:Promise.resolve(),new Promise(x=>setTimeout(x,1500))]).then(()=>setTimeout(go,Math.max(0,900-(performance.now()-t0))));});setTimeout(go,3500);});</script>
+
+<main id="views">
+
+<section class="view" id="plan" aria-label="旅程">
+  <div class="pad">
+    <header class="vh"><span class="wm" aria-hidden="true">SCHEDULE</span><span class="ey">SCHEDULE</span><h2>旅程</h2></header>
+    <nav class="subnav ptabs" id="dtabs" role="tablist"><i class="ind" aria-hidden="true"></i><a href="#" id="tab0" role="tab" aria-selected="true">Day 1</a><a href="#" id="tab1" role="tab" aria-selected="false">Day 2</a></nav>
+    <i class="sbs" aria-hidden="true"></i><div class="selbar">    <div class="who" data-who role="tablist" aria-label="誰の旅程を見るか"></div><div class="plan abrow" data-plan role="tablist" aria-label="プラン"></div></div>
+    <span id="a-days" class="anc"></span><div class="swipe" id="days"></div>
+    <aside class="fb glass"><b>フェリーに乗り遅れたら</b><ol class="rs"><li><span class="num">13:40</span><span>次の便で出る</span></li><li><span class="num">14:40</span><span>鳥羽に着く</span></li><li><span class="num">15:00</span><span>水族館へ<small>16:10のラッコには間に合う</small></span></li></ol><p class="note">2月の時刻は近くなったら確認</p></aside>
+    <h3 class="sub" id="a-pchk">やることリスト</h3>
+    <ul class="chk"><li><label><input type="checkbox" id="k-inn"><span class="tg s">やる</span><span class="tx">宿と日にちを決める<small>2/27ならリド・ポルテ。<wbr>浜離宮なら日をずらす</small></span></label></li><li><label><input type="checkbox" id="k-dia"><span class="tg c">確認</span><span class="tx">2月のフェリーのダイヤ<small>伊良湖12:20発か13:00発か</small></span></label></li></ul>
+  </div>
+</section>
+
+<section class="view" id="route" aria-label="ルート">
+  <div class="pad routepad">
+    <header class="vh"><span class="wm" aria-hidden="true">ROUTE</span><span class="ey">ROUTE</span><h2>ルート</h2></header>
+    <nav class="subnav ptabs" id="rtabs" role="tablist"><i class="ind" aria-hidden="true"></i><a href="#p-go" data-p="go" role="tab">Day 1</a><a href="#p-back" data-p="back" role="tab">Day 2</a></nav>
+    <i class="sbs" aria-hidden="true"></i><div class="selbar" id="rsel">    <div class="who" data-who role="tablist" aria-label="誰の流れを見るか"></div><div class="plan abrow" data-plan role="tablist" aria-label="プラン"></div></div>
+    <div class="pw" id="rpw">
+    <div class="rp" id="p-go">
+    <div class="map2d glass" id="m2"><svg id="flat2" viewBox="0 0 1000 951" preserveAspectRatio="xMidYMid meet" role="img" aria-label="名古屋・武豊・牧之原・東京から豊橋駅へ、車で伊良湖港へ、フェリーで鳥羽へ、車で伊勢へ向かうルートの地図"></svg><button id="replay2" type="button" aria-label="ルートのアニメーションをもう一度">もう一度</button></div>
+    <ul class="mlg">
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#f0a640" stroke-width="5" stroke-linecap="round"/></svg><b>矢澤家</b><span>牧之原 → 豊橋（けんと）→ 伊良湖</span></li>
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#8a6fd6" stroke-width="5" stroke-linecap="round"/></svg><b>青木家</b><span>武豊 → 豊橋（がく）→ 伊良湖</span></li>
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#0aa3a0" stroke-width="4" stroke-linecap="round"/><path d="M2 5H34" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/></svg><b>けんと</b><span>東京 → 新幹線 → 豊橋</span></li>
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#3d6fc0" stroke-width="4" stroke-linecap="round"/><path d="M2 5H34" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/></svg><b>がく</b><span>長野 → 名古屋 → 新幹線 → 豊橋</span></li>
+    </ul>
+    <div class="plan inday" data-plan role="tablist" aria-label="プラン"></div>
+    <div id="jrg"></div>
+    <aside class="fb glass"><b>フェリーに乗り遅れたら</b><ol class="rs"><li><span class="num">13:40</span><span>次の便で出る</span></li><li><span class="num">14:40</span><span>鳥羽に着く</span></li><li><span class="num">15:00</span><span>水族館へ<small>16:10のラッコには間に合う</small></span></li></ol><p class="note">2月の時刻は近くなったら確認</p></aside>
+    </div>
+    <div class="rp" id="p-back">
+    <div class="map2d glass" id="m3"><svg id="flat3" viewBox="0 0 1000 951" preserveAspectRatio="xMidYMid meet" role="img" aria-label="伊勢市駅で解散したあと、4組がそれぞれ家へ帰るルートの地図"></svg><button id="replay3" class="replay" type="button" aria-label="帰りのアニメーションをもう一度">もう一度</button></div>
+    <ul class="mlg">
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#f0a640" stroke-width="5" stroke-linecap="round"/></svg><b>矢澤家</b><span>伊勢 → 車で牧之原</span></li>
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#8a6fd6" stroke-width="5" stroke-linecap="round"/></svg><b>青木家</b><span>伊勢 → 車で武豊</span></li>
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#0aa3a0" stroke-width="4" stroke-linecap="round"/><path d="M2 5H34" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/></svg><b>けんと</b><span>近鉄で名古屋 → 新幹線で東京</span></li>
+      <li><svg viewBox="0 0 36 10"><path d="M2 5H34" stroke="#3d6fc0" stroke-width="4" stroke-linecap="round"/><path d="M2 5H34" stroke="#fff" stroke-width="2" stroke-dasharray="3 4"/></svg><b>がく</b><span>近鉄で名古屋 → しなので長野</span></li>
+    </ul>
+    <div id="jrb"></div>
+    </div>
+    </div>
+    <h3 class="sub" id="a-rchk">やることリスト</h3>
+    <ul class="chk"><li><label><input type="checkbox" id="k-car"><span class="tg s">やる</span><span class="tx">フェリーに車2台を予約<small>2月は割引あり<wbr>（各車大人3人以上）</small></span></label></li><li><label><input type="checkbox" id="k-aoki"><span class="tg c">確認</span><span class="tx">りょうた一家の参加<small>車の台数と集金が変わる</small></span></label></li><li><label><input type="checkbox" id="k-sin"><span class="tg c">確認</span><span class="tx">しなの2号・<wbr>21号の時刻<small>運転日と長野駅までの移動</small></span></label></li><li><label><input type="checkbox" id="k-ise"><span class="tg c">確認</span><span class="tx">伊勢での駐車場<small>おかげ横丁の近く</small></span></label></li><li><label><input type="checkbox" id="k-tix"><span class="tg s">やる</span><span class="tx">帰りの電車のきっぷ<small>各自で用意</small></span></label></li></ul>
+  </div>
+</section>
+
+<section class="view" id="home" aria-label="ホーム">
+  <div class="pad homepad">
+    <h1 class="title"><span class="jp">G.I 冬の合宿</span><span class="en">REVIVAL</span></h1>
+    <div class="when" aria-label="2027年2月27日土曜日から28日日曜日">
+      <span class="num">2027.2.27</span><small>SAT</small><i aria-hidden="true"></i><span class="num">2.28</span><small>SUN</small>
+    </div>
+    <div class="where">伊良湖港 <i>→</i> 鳥羽 <i>→</i> 伊勢　<em>1泊2日</em></div>
+    <div class="cdline"><span class="cdchip">出発まで あと <b class="num" id="cd">--</b> 日</span><span class="draft">（案）</span></div>
+    <div class="passw"><div class="pass" aria-label="乗船券：2027年2月27日、伊良湖港12時20分発、鳥羽13時20分着、伊勢湾フェリー">
+      <div class="pmain">
+        <div class="ptop"><span>伊勢湾フェリー</span><span class="num">2027.2.27 SAT</span></div>
+        <div class="proute">
+          <div><span class="code num">IRAGO</span><b>伊良湖港</b><span class="num t">12:20</span></div>
+          <div class="pway" aria-hidden="true"><i></i></div>
+          <div class="r"><span class="code num">TOBA</span><b>鳥羽</b><span class="num t">13:20</span></div>
+        </div>
+        <div class="pfoot"><div><span>人数</span><b class="num">7</b></div><div><span>車</span><b class="num">2台</b></div><div><span>このあと</span><b>鳥羽水族館</b></div></div>
+      </div>
+      <div class="pstub"><span>DAY</span><b class="num">1</b><span class="num">12:20</span></div>
+      <i class="shine" aria-hidden="true"></i>
+    </div></div>
+
+    <div class="keys">
+      <a class="key glass" href="#plan" data-go="plan"><span class="k">集合</span><b class="num">11:30</b><span class="s">伊良湖港</span></a>
+      <a class="key glass" href="#route" data-go="route"><span class="k">フェリー</span><b class="num">12:20</b><span class="s">伊良湖港発</span></a>
+      <a class="key glass" href="#stay" data-go="stay"><span class="k">宿</span><b>比較中</b><span class="s">鳥羽駅の近く</span></a>
+      <a class="key glass" href="#route" data-go="route"><span class="k">解散</span><b class="num">15:30</b><span class="s">伊勢市駅</span></a>
+    </div>
+    <p class="alert"><b>日程を検討中</b>浜離宮は2/27満室・2/6〜7は空室あり・3月分は1月に受付開始の見込み。リド・ポルテは2/27空室あり（12/30 14時時点）</p>
+    <section class="hcar"><h3 class="sub">配車</h3>
+    <div class="cars" id="cars"></div>
+    <div class="legend"><span><b></b>確定</span><span><b class="t"></b>未定（りょうた・ゆうか・こはる）</span></div>
+    <p class="note">がくがりょうたの車に乗ると大人3人になり、フェリーの割引の条件を満たす見込み。りょうたたちが来ない場合はこうすけの車1台に4人。</p>
+    </section>
+    <p class="ver"><span class="vb"><i></i>v1.0</span><span class="vd">2026.12.30 更新</span></p>
+  </div>
+</section>
+
+<section class="view" id="stay" aria-label="宿・ごはん">
+  <div class="pad">
+    <header class="vh"><span class="wm" aria-hidden="true">STAY & EAT</span><span class="ey">STAY & EAT</span><h2>宿・ごはん</h2></header>
+    <nav class="subnav ptabs" id="stabs" role="tablist"><i class="ind" aria-hidden="true"></i><a href="#p-stay" data-p="stay" role="tab">宿</a><a href="#p-din" data-p="din" role="tab">晩ごはん</a></nav>
+    <div class="pw" id="spw">
+    <div class="rp" id="p-stay">
+    <div class="cmpwrap" id="a-cmp"><table class="cmp" id="cmp"></table></div>
+    <p class="note">◎良い　○ふつう　△気になる　✕だめ　－未確認<br>宿は未定。料金は大人1人・1泊の目安。名前を押すとくわしく</p>
+    <details class="more" id="smore"><summary>1軒ずつくわしく見る</summary>
+    <div class="ssel" id="ssel" role="tablist"></div>
+    <div id="stays"></div>
+    </details>
+    </div>
+    <div class="rp" id="p-din">
+    
+    <div class="cmpwrap"><table class="cmp" id="dcmp"></table></div>
+    
+    <details class="more" id="dmore"><summary>1軒ずつくわしく見る</summary>
+    <div class="ssel" id="dsel" role="tablist"></div>
+    <div id="dbox"></div>
+    </details>
+    </div>
+    </div>
+    <h3 class="sub" id="a-schk">やることリスト</h3>
+    <ul class="chk"><li><label><input type="checkbox" id="k-din"><span class="tg s">やる</span><span class="tx">晩ごはんの店を予約<small>天びん屋 本店。子ども連れで入れるか</small></span></label></li><li><label><input type="checkbox" id="k-stay"><span class="tg s">やる</span><span class="tx">宿を決める<small>和室・<wbr>温泉・<wbr>駐車場2台・<wbr>7人</small></span></label></li><li><label><input type="checkbox" id="k-stay2"><span class="tg c">確認</span><span class="tx">2/27の空きと総額<small>決まったら集金額を見直す</small></span></label></li></ul>
+  </div>
+</section>
+
+<section class="view" id="money" aria-label="お金">
+  <div class="pad">
+    <header class="vh"><span class="wm" aria-hidden="true">MONEY</span><span class="ey">MONEY</span><h2>お金</h2></header>
+    <div class="pay"><span class="k">大人1人</span><span class="v num">25,000<small>円</small></span><span class="s">余裕を持たせた額。余れば返金</span></div>
+    <div class="stack" id="stack"></div><span id="a-bd" class="anc"></span>
+    <div class="mlab" id="mlab"></div>
+    <div class="own2 glass"><b>各自払い<small>集金には入りません</small></b>
+      <div class="og"><span>ごはん</span><ul><li>1日目のお昼</li><li>晩ごはん</li><li>2日目の朝ごはん</li><li>2日目のお昼</li></ul></div>
+      <div class="og"><span>交通費</span><ul><li>集合場所までの電車</li><li>帰りの電車</li><li>帰りの高速・ガソリン</li></ul></div>
+    </div>
+    <h3 class="sub" id="a-mchk">やることリスト</h3>
+    <ul class="chk"><li><label><input type="checkbox" id="k-pay"><span class="tg s">やる</span><span class="tx">集金する<small>大人1人25,000円。余れば返金</small></span></label></li><li><label><input type="checkbox" id="k-total"><span class="tg c">確認</span><span class="tx">宿の2/27の総額<small>料金が決まったら集金額を見直す</small></span></label></li></ul>
+    <div class="prem"><span>大人6人＋子ども1人で計算</span><span>宿は浜離宮で試算</span><span>金額は目安・2/27の宿代は未確認</span><span>大人4人でもほぼ同じ</span></div>
+    <p class="note fine">参考：<a href="https://hotel.travel.rakuten.co.jp/hotelinfo/plan/75395">ホテル浜離宮</a>、<a href="https://www.isewanferry.co.jp/pages/175">伊勢湾フェリー 時刻表</a>、<a href="https://www.kankomie.or.jp/report/213">鳥羽水族館</a>、<a href="https://r.gnavi.co.jp/eki/0005267/kaisengyokai/rs/">鳥羽駅周辺の海鮮</a>、<a href="https://jr-group.jp/shinano-timetable/">しなの時刻表</a>、<a href="https://ekitan.com/transit/first/sf-3646/st-4455">長野→名古屋の始発</a>、<a href="https://timetables.jreast.co.jp/2612/train/000/000421.html">しなの21号</a>、<a href="https://ekiapp.pages.dev/shinkansen/nagoya/">新幹線の最終</a>、<a href="https://www.kintetsu.co.jp/senden/les-saveurs-shima/access/">近鉄</a>。地図の海岸線は Natural Earth。料金・時刻は2026-12-30時点の目安。</p>
+  </div>
+</section>
+
+</main>
+<button id="totop" type="button" aria-label="いちばん上に戻る"><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button>
+
+<nav class="tabbar" aria-label="画面の切り替え">
+  <a href="#plan" data-t="plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>旅程</a>
+  <a href="#route" data-t="route"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"/></svg>ルート</a>
+  <a href="#home" data-t="home" class="center"><svg viewBox="0 0 24 24"><path d="M2 14c3-3 5 3 8 0s5 3 8 0 3 1 4 1"/><path d="M5 10l7-6 7 6"/></svg>ホーム</a>
+  <a href="#stay" data-t="stay"><svg viewBox="0 0 24 24"><path d="M3 18V8"/><path d="M3 13h18v5"/><path d="M7 13v-3h6v3"/></svg>宿・ごはん</a>
+  <a href="#money" data-t="money"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 8l3 4 3-4M12 12v5M9 13h6"/></svg>お金</a>
+</nav>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ja = t => esc(t).replace(/・/g,'・<wbr>').replace(/→ /g,'→ <wbr>').replace(/、/g,'、<wbr>').replace(/（/g,'<wbr>（').replace(/([をにでへはがとの])(?=[一-龥ァ-ヶーa-zA-Z0-9])/g,'$1<wbr>').replace(/ /g,' <wbr>');
+const GEO={"W":1000,"H":951,"land":[[[1000,635.2],[929.4,642.3],[847.1,665.8],[658.6,732.2],[614,728.3],[566.1,742],[552.3,743.9],[538.6,743.9],[545.5,730.3],[552.3,722.4],[562.6,699],[572.9,665.8],[593.5,644.3],[620.9,675.6],[624.3,683.4],[627.8,691.2],[638,681.4],[638,675.6],[655.2,667.7],[668.9,659.9],[682.6,654.1],[713.5,634.5],[754.6,607.1],[771.7,599.3],[792.3,568],[809.4,571.9],[809.4,595.4],[806,615],[812.9,616.9],[819.7,597.4],[819.7,573.9],[840.3,579.7],[847.1,573.9],[819.7,562.1],[830,540.6],[833.4,526.9],[830,519.1],[806,491.7],[788.9,478],[778.6,483.8],[758,478],[737.5,470.1],[720.3,485.8],[710,479.9],[706.6,501.5],[703.2,523],[686,530.8],[686,507.3],[672.3,509.3],[658.6,501.5],[638,501.5],[620.9,505.4],[607.2,515.2],[593.5,505.4],[572.9,515.2],[552.3,511.3],[542.1,507.3],[524.9,485.8],[518.1,478],[500.9,458.4],[483.8,450.6],[487.2,421.2],[507.8,374.1],[504.4,344.7],[494.1,358.4],[483.8,389.8],[466.6,417.2],[459.8,434.9],[452.9,456.4],[442.6,517.1],[452.9,530.8],[463.2,550.4],[487.2,564.1],[497.5,589.5],[497.5,609.1],[473.5,605.2],[442.6,591.5],[408.4,571.9],[387.8,558.2],[377.5,542.6],[374.1,525],[384.4,503.4],[387.8,481.9],[394.7,464.3],[394.7,446.6],[387.8,423.1],[374.1,405.5],[360.4,405.5],[353.5,378],[353.5,348.6],[353.5,327.1],[356.9,309.4],[363.8,287.8],[374.1,268.2],[387.8,246.6],[394.7,227],[408.4,205.4],[411.8,174],[415.2,152.3],[401.5,148.4],[387.8,183.8],[380.9,209.3],[374.1,185.7],[374.1,168.1],[360.4,164.1],[370.7,219.1],[346.7,225],[343.2,199.5],[333,199.5],[333,228.9],[312.4,232.9],[288.4,225],[281.5,228.9],[261,225],[219.8,254.5],[199.3,274.1],[189,291.8],[189,299.6],[185.6,311.4],[182.1,317.3],[185.6,323.1],[202.7,325.1],[185.6,336.9],[189,358.4],[178.7,385.9],[158.1,427],[110.1,487.8],[79.3,528.9],[72.4,579.7],[69,601.3],[65.6,626.7],[69,632.6],[79.3,650.1],[82.7,654.1],[93,659.9],[89.6,673.6],[86.1,689.2],[86.1,701],[96.4,718.5],[113.6,724.4],[154.7,724.4],[175.3,730.3],[189,743.9],[202.7,759.5],[216.4,773.2],[288.4,820.1],[336.4,841.5],[346.7,851.3],[356.9,847.4],[370.7,847.4],[384.4,851.3],[391.2,859.1],[398.1,872.7],[401.5,884.4],[404.9,896.1],[411.8,907.8],[425.5,911.7],[435.8,911.7],[442.6,911.7],[452.9,923.4],[452.9,937.1],[450.6,951],[0,951],[0,0],[1000,0]],[[422.1,839.6],[428.9,831.8],[435.8,833.7],[435.8,841.5],[432.4,851.3],[418.7,859.1],[411.8,864.9],[408.4,855.2],[401.5,845.4]],[[418.7,798.6],[425.5,790.8],[439.2,788.8],[432.4,798.6],[432.4,806.4],[418.7,810.3],[404.9,820.1],[387.8,824],[380.9,818.1],[394.7,810.3]],[[333,399.6],[343.2,399.6],[356.9,417.2],[356.9,431],[346.7,434.9],[346.7,442.7],[339.8,442.7]]],"pts":{"toyohashi":[887.3,531.5],"irago":[538.7,744.7],"tobaPort":[380,859.8],"aquarium":[376.9,856.6],"inn":[374.3,848.2],"okage":[260.2,882.3],"iseshi":[247.1,844.4],"nagoya":[411,57.2],"taketoyo":[444.8,429.1]},"routes":{"drive1":[[887.3,531.5],[866.6,581],[809.5,621.5],[742.8,662.1],[666.6,696.8],[590.5,725.7],[552.4,737.3],[538.7,744.7]],"ferry":[[538.7,744.7],[509.5,774.3],[476.2,803.2],[438.1,829.8],[405.7,848.2],[380,859.8]],"drive2":[[380,859.8],[376.9,856.6],[374.3,848.2],[342.9,856.3],[304.8,870.2],[276.2,879.4],[260.2,882.3],[249.6,864.4],[247.1,844.4]],"train":[[247.1,844.4],[142.9,789.3],[73.4,745.4],[55.3,604.2],[76.3,511.5],[123.9,418.7],[162,290.9],[228.6,174.7],[314.3,104.8],[411,57.2]],"aoki":[[444.8,429.1],[457.2,389.7],[490.5,366.4],[523.8,383.9],[580.9,407.1],[657.1,418.7],[733.3,430.3],[809.5,476.7],[857.1,511.5],[887.3,531.5]],"gaku":[[411,57.2],[428.6,93.2],[485.7,244.5],[523.8,267.7],[600,302.6],[676.2,337.4],[723.8,418.7],[780.9,453.5],[838,499.9],[887.3,531.5]],"yaz":[[999.9,517.3],[952.3,523.1],[887.3,531.5]],"kento":[[999.9,563.6],[942.8,552],[887.3,531.5]],"gakuB":[[411,57.2],[457.2,23.3],[495.2,-5.8]],"kentoB":[[411,57.2],[428.6,93.2],[485.7,244.5],[523.8,267.7],[600,302.6],[676.2,337.4],[723.8,418.7],[780.9,453.5],[838,499.9],[887.3,531.5],[942.8,552],[1004.7,563.6]],"yazB":[[247.1,844.4],[142.9,789.3],[73.4,745.4],[55.3,604.2],[76.3,511.5],[123.9,418.7],[162,290.9],[228.6,174.7],[314.3,128.1],[409.5,128.1],[485.7,163],[571.4,174.7],[666.6,186.3],[761.9,232.8],[857.1,279.3],[942.8,314.2],[1004.7,337.4]],"aokiB":[[247.1,844.4],[142.9,789.3],[73.4,745.4],[55.3,604.2],[76.3,511.5],[123.9,418.7],[162,290.9],[228.6,174.7],[314.3,128.1],[409.5,128.1],[485.7,186.3],[471.4,267.7],[461.9,349],[452.4,395.5],[444.8,429.1]]},"labels":{"bay":[285.8,581],"chita":[390.5,418.7],"atsumi":[676.2,667.8],"mikawa":[638.1,557.8]}};
+
+/* ---------- 2日間 ---------- */
+const ic = {
+  meet:'<circle cx="8" cy="5" r="2.5"/><path d="M3 15c0-3 2.2-5 5-5s5 2 5 5"/>',
+  ship:'<path d="M2 11h12l-2 3H4z"/><path d="M5 11V7h6v4"/><path d="M8 4v3"/>',
+  fish:'<path d="M2 8c2-3 6-4 9-1l3-2v6l-3-2c-3 3-7 2-9-1z"/>',
+  bed:'<path d="M2 12V5"/><path d="M2 9h12v3"/><path d="M5 9V7h4v2"/>',
+  bowl:'<path d="M2 8h12a6 6 0 0 1-12 0z"/><path d="M6 4l1 2M9 3l0 3"/>',
+  spa:'<path d="M4 13h8"/><path d="M5 9c0-2 2-2 2-4M9 9c0-2 2-2 2-4"/>',
+  car:'<path d="M3 11l1.5-4h7L13 11v2H3z"/><circle cx="5.5" cy="13" r="1"/><circle cx="10.5" cy="13" r="1"/>',
+  train:'<rect x="4" y="2" width="8" height="10" rx="2"/><path d="M4 8h8M6 14l-1 1M10 14l1 1"/>',
+  wave:'<path d="M2 9c2-2 3 2 6 0s4 2 6 0"/>'
+};
+const svg = k => `<svg viewBox="0 0 16 16">${ic[k]}</svg>`;
+const days = [
+  {n:'1', d:'2/27 土', cls:'', items:[
+    ['6:09', 'train', 'がく 長野を出発', 'しなの2号で名古屋 9:18着'],
+    ['8:30', 'train', 'けんと 東京を出発', '新幹線で豊橋 10:00ごろ着'],
+    ['9:00', 'car', 'りょうた一家 武豊を出発', '豊橋駅で がくを乗せる（10:20ごろ）'],
+    ['9:15', 'car', 'こうすけ・ゆうき 牧之原を出発', '豊橋駅で けんとを乗せる（10:15ごろ）'],
+    ['〜11:30', 'bowl', '昼ごはんは各自', '伊良湖港に着くまでに、車ごとに'],
+    ['11:50', 'meet', '伊良湖港に集合', '2台そろってフェリーの受付'],
+    ['12:20', 'ship', 'フェリーで鳥羽へ', '13:20着（日により13:00発）'],
+    ['13:30', 'fish', '鳥羽水族館', '約2時間半。最終入館16:00'],
+    ['17:00', 'bed', '浜離宮にチェックイン', '和室・素泊まり'],
+    ['18:30', 'bowl', '鳥羽駅近くで海鮮', '天びん屋 本店。宿から徒歩圏'],
+    ['夜', 'spa', '温泉', '自家源泉'],
+  ]},
+  {n:'2', d:'2/28 日', cls:'d2', items:[
+    ['朝', 'bed', 'チェックアウト', '朝ごはんは各自'],
+    ['', 'car', '伊勢へ', '車で20〜30分'],
+    ['12:00', 'bowl', 'おかげ横丁で昼', '伊勢うどん・てこね寿司・松阪牛'],
+    ['15:00', 'car', 'おかげ横丁を出る', '混雑に備えて30分の余裕'],
+    ['15:30', 'wave', '伊勢市駅で解散', '車組はそのまま帰る'],
+    ['17:00', 'train', '電車組が名古屋着', '車組は17:30〜19:00ごろ帰宅'],
+  ]},
+];
+const li=items=>items.map(([t,k,x,sub]) => `<li><span class="t">${esc(t)}</span><span class="dot">${svg(k)}</span><span class="x">${ja(x)}${sub?`<small>${ja(sub)}</small>`:''}</span></li>`).join('');
+document.getElementById('days').innerHTML = days.map(d => `<div class="day glass ${d.cls}"><ol class="tl">${li(d.items)}</ol></div>`).join('');
+const sw=document.getElementById('days'), tabs=[document.getElementById('tab0'),document.getElementById('tab1')];
+const EASE=(()=>{ const x1=.4,y1=0,x2=.2,y2=1; const bx=t=>3*x1*t*(1-t)*(1-t)+3*x2*t*t*(1-t)+t*t*t, by=t=>3*y1*t*(1-t)*(1-t)+3*y2*t*t*(1-t)+t*t*t;
+  return x=>{ let lo=0,hi=1,t=x; for(let i=0;i<20;i++){ t=(lo+hi)/2; if(bx(t)<x) lo=t; else hi=t; } return by(t); }; })();
+const animScroll=(el,to,dur=320)=>{ if(reduce||dur<=0){ el.scrollLeft=to; return; } cancelAnimationFrame(el.__ar); const from=el.scrollLeft, t0=performance.now();
+  const step=now=>{ const f=Math.min(1,(now-t0)/dur); el.scrollLeft=from+(to-from)*EASE(f); el.dispatchEvent(new Event('scroll')); if(f<1) el.__ar=requestAnimationFrame(step); }; el.__ar=requestAnimationFrame(step); };
+const go=i=>animScroll(sw,i*(sw.clientWidth+16));
+tabs.forEach((t,i)=>t.addEventListener('click',e=>{ e.preventDefault();  if(i===1){ const sb=document.querySelector('#plan .selbar'); if(sb) sb.classList.remove('withab'); } go(i); }));
+{ let x0=0,y0=0,t0=0,on=false;
+  sw.addEventListener('touchstart',e=>{ const t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); on=true; },{passive:true});
+  sw.addEventListener('touchend',e=>{ if(!on) return; on=false; const t=e.changedTouches[0]; const dx=t.clientX-x0, dy=t.clientY-y0;
+    if(Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*2 && Date.now()-t0<800){ const i=Math.round(sw.scrollLeft/(sw.clientWidth+16)); go(Math.max(0,Math.min(1,i+(dx<0?1:-1)))); } },{passive:true});
+}
+const fitSw=i=>{ const c=sw.children[i]; if(c) sw.style.height=c.offsetHeight+'px'; };
+let DAY=0; const updFb=()=>document.querySelectorAll('.fb').forEach(el=>el.hidden=(typeof PLAN!=='undefined'&&PLAN==='B')||(el.closest('#plan')&&DAY===1));
+sw.addEventListener('scroll',()=>{const i=Math.round(sw.scrollLeft/(sw.clientWidth+16));tabs.forEach((t,j)=>t.setAttribute('aria-selected',String(i===j)));if(window.placeInd) placeInd(document.getElementById('dtabs'));fitSw(i); if(window.updFab&&sw.scrollLeft>8){ const sb=document.querySelector('#plan .selbar'); if(sb) sb.classList.remove('withab'); }
+if(i!==DAY){ DAY=i; updFb(); if(window.updFab){ updFab(); setTimeout(updFab,450); setTimeout(updFab,900); } const sb=document.querySelector('#plan .selbar'); if(sb) sb.classList.toggle('d2',i===1); }},{passive:true});
+const swRO=new ResizeObserver(()=>fitSw(Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth+16)))); swRO.observe(sw.children[0]); swRO.observe(sw.children[1]);
+
+/* ---------- 人ごとの旅程（行き・帰り） ---------- */
+const PEOPLE=[
+  {k:'all', n:'みんな', c:'#0e93ad'},
+  {k:'yaz', n:'矢澤家', s:'牧之原', c:'#e8962e'},
+  {k:'aoki', n:'青木家', s:'武豊・未定', c:'#8a6fd6'},
+  {k:'kento', n:'けんと', s:'東京', c:'#0aa3a0'},
+  {k:'gaku', n:'がく', s:'長野', c:'#3d6fc0'},
+];
+const GO={
+  yaz:[['8:45','car','矢澤家 牧之原を出発','こうすけ運転'],['9:50','meet','矢澤家 けんとを乗せる','豊橋駅'],['','bowl','けんと・矢澤家 昼ごはん','道中で']],
+  aoki:[['8:30','car','青木家 武豊を出発','りょうた運転・参加未定'],['9:50','meet','青木家 がくを乗せる','豊橋駅'],['','bowl','がく・青木家 昼ごはん','道中で']],
+  kento:[['7:30','train','けんと 東京駅を出発','新幹線'],['9:15','train','けんと 豊橋駅に着く',''],['9:50','car','けんと こうすけの車に乗る',''],['','bowl','けんと・矢澤家 昼ごはん','道中で']],
+  gaku:[['6:09','train','がく 長野駅を出発','特急しなの'],['9:18','train','がく 名古屋で乗り換え','新幹線で豊橋へ'],['9:50','car','がく りょうたの車に乗る','豊橋駅'],['','bowl','がく・青木家 昼ごはん','道中で']],
+  all:[['6:09','train','がく 長野駅を出発',''],['7:30','train','けんと 東京駅を出発',''],['8:30','car','青木家 武豊を出発',''],['8:45','car','矢澤家 牧之原を出発',''],['9:50','meet','矢澤家 けんとを乗せる','豊橋駅'],['9:50','meet','青木家 がくを乗せる','豊橋駅'],['','bowl','けんと・矢澤家 昼ごはん','道中で'],['','bowl','がく・青木家 昼ごはん','道中で']],
+};
+const GO_B={
+  yaz:[['10:20','car','矢澤家 牧之原を出発','こうすけ運転'],['11:30','meet','矢澤家 けんとを乗せる','豊橋駅'],['','bowl','けんと・矢澤家 昼ごはん','道中で・30分ほど']],
+  aoki:[['10:10','car','青木家 武豊を出発','りょうた運転・参加未定'],['11:30','meet','青木家 がくを乗せる','豊橋駅'],['','bowl','がく・青木家 昼ごはん','道中で・30分ほど']],
+  kento:[['9:30','train','けんと 東京駅を出発','新幹線'],['11:15','train','けんと 豊橋駅に着く',''],['11:30','car','けんと こうすけの車に乗る',''],['','bowl','けんと・矢澤家 昼ごはん','道中で・30分ほど']],
+  gaku:[['7:44','train','がく 長野駅を出発','特急しなの4号'],['10:53','train','がく 名古屋で乗り換え','新幹線で豊橋へ'],['11:30','car','がく りょうたの車に乗る','豊橋駅'],['','bowl','がく・青木家 昼ごはん','道中で・30分ほど']],
+  all:[['7:44','train','がく 長野駅を出発','しなの4号'],['9:30','train','けんと 東京駅を出発',''],['10:10','car','青木家 武豊を出発',''],['10:20','car','矢澤家 牧之原を出発',''],['11:30','meet','矢澤家 けんとを乗せる','豊橋駅'],['11:30','meet','青木家 がくを乗せる','豊橋駅'],['','bowl','けんと・矢澤家 昼ごはん','道中で・30分ほど'],['','bowl','がく・青木家 昼ごはん','道中で・30分ほど']],
+};
+const BACK={
+  yaz:[['15:30','car','矢澤家 車で帰る','約3時間'],['18:30','bed','矢澤家 牧之原に着く','19:00ごろまでに']],
+  aoki:[['15:30','car','青木家 車で帰る','約2時間'],['17:30','bed','青木家 武豊に着く','18:00ごろまでに']],
+  kento:[['15:30','train','けんと 近鉄で名古屋へ',''],['17:00','train','けんと 新幹線に乗る','最終22:12'],['19:00','bed','けんと 東京駅に着く','']],
+  gaku:[['15:30','train','がく 近鉄で名古屋へ',''],['17:40','train','がく しなの21号に乗る','最終18:40'],['20:40','bed','がく 長野駅に着く','']],
+  all:[['17:00','train','がく・けんと 名古屋に着く',''],['17:30','car','矢澤家・青木家 家に着く','19:00ごろまでに']],
+};
+const COMMON1=[['11:30','meet','みんなで伊良湖港に集合','出航50分前'],['12:20','ship','みんなでフェリーに乗る','13:20 鳥羽着'],['13:45','fish','みんなで鳥羽水族館','閉館17:00'],['16:10','fish','ラッコのお食事タイム','15:40ごろから並ぶ'],['夕方','bed','みんなで宿にチェックイン',''],['夜','bowl','みんなで晩ごはん','鳥羽駅の近く'],['','spa','みんなで温泉','']];
+const COMMON1_B=[['13:00','meet','みんなで伊良湖港に集合','出航40分前'],['13:40','ship','みんなでフェリーに乗る','14:40 鳥羽着'],['15:00','fish','みんなで鳥羽水族館','閉館17:00'],['16:10','fish','ラッコのお食事タイム','15:40ごろから並ぶ'],['夕方','bed','みんなで宿にチェックイン',''],['夜','bowl','みんなで晩ごはん','鳥羽駅の近く'],['','spa','みんなで温泉','']];
+let PLAN='A';
+const goOf=k=>(PLAN==='B'?GO_B:GO)[k]; const c1=()=>PLAN==='B'?COMMON1_B:COMMON1;
+const COMMON2=[['10:00','bed','みんなでチェックアウト',''],['10:30','car','みんなで伊勢へ','車で約30分'],['11:30','bowl','みんなで おかげ横丁で昼',''],['14:45','car','みんなで おかげ横丁を出る',''],['15:30','wave','伊勢市駅で解散','']];
+let WHO='all'; try{ ['gi-plan','gi-who','gi-rp'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+if(!PEOPLE.some(p=>p.k===WHO)) WHO='all';
+const pc=k=>PEOPLE.find(p=>p.k===k).c;
+// 主語（人）を色つきで先頭に出す
+const subj=x=>{ const m=x.match(/^(みんなで|みんな|2台とも|がく・けんと|矢澤家・青木家|がく・青木家|けんと・矢澤家|がく|けんと|矢澤家|青木家)\s?(.*)$/); if(!m) return ja(x); return `<em class="sj">${esc(m[1].replace(/で$/,''))}</em>${ja(m[2])}`; };
+const li2=(items,me)=>items.map(([t,k,x,sub])=>`<li${me?' class="me"':''}><span class="t">${esc(t)}</span><span class="dot">${svg(k)}</span><span class="x">${subj(x)}${sub?`<small>${ja(sub)}</small>`:''}</span></li>`).join('');
+function renderDays(){
+  const i=Math.round(sw.scrollLeft/Math.max(1,sw.clientWidth+16));
+  sw.innerHTML=`<div class="day glass"><div class="plan inday" data-plan role="tablist" aria-label="プラン">${planBtns()}</div><ol class="tl">${li2(goOf(WHO),true)}${li2(c1(),false)}</ol></div><div class="day glass d2"><ol class="tl">${li2(COMMON2,false)}${li2(BACK[WHO],true)}</ol></div>`;
+  sw.style.setProperty('--me',pc(WHO));
+  swRO.disconnect(); [...sw.children].forEach(c=>swRO.observe(c)); fitSw(i); sw.scrollLeft=i*(sw.clientWidth+16);
+}
+function renderJr(){
+  const jg=document.getElementById('jrg'), jb=document.getElementById('jrb'); if(!jg||!jb) return;
+  const place=p=>p.s.replace('・未定','');
+  const step=a=>a.map(([t,k,x,sub])=>`<li><span class="num">${esc(t)}</span><span>${ja(x.replace(/^(がく|けんと|矢澤家|青木家)\s/,''))}${sub?`<small>${ja(sub)}</small>`:''}</span></li>`).join('');
+  if(WHO==='all'){
+    const row=(p,cells)=>`<button type="button" class="jrow" data-k="${p.k}"><b style="--c:${p.c}">${esc(p.n)}</b>${cells}</button>`;
+    jg.innerHTML=`<div class="jcmp glass"><div class="jh"><span></span><span>出発</span><span>乗る・乗せる</span></div>${PEOPLE.slice(1).map(p=>{ const g=goOf(p.k); const pick=g.find(x=>/乗/.test(x[2]))||g[1]; return row(p,`<span><i class="num">${esc(g[0][0])}</i>${esc(place(p))}発</span><span><i class="num">${esc(pick[0])}</i>${esc(pick[3]||'').replace(/（.*?）/,'')||'豊橋駅'}</span>`); }).join('')}</div>`;
+    jb.innerHTML=`<div class="jcmp glass"><div class="jh"><span></span><span>帰り方</span><span>到着</span></div>${PEOPLE.slice(1).map(p=>{ const bk=BACK[p.k], last=bk[bk.length-1]; const arr=/〜|ごろ/.test(last[3])?last[3].replace('ごろ',''):last[0]; return row(p,`<span><i class="md">${bk[0][1]==='car'?'車':'電車'}</i>${bk[0][1]==='car'?'伊勢から直接':'近鉄で名古屋へ'}</span><span><i class="num">${esc(arr)}</i>${esc(place(p))}着</span>`); }).join('')}</div>`;
+    [jg,jb].forEach(el=>el.querySelectorAll('.jrow').forEach(bt=>bt.addEventListener('click',()=>setWho(bt.dataset.k))));
+    return;
+  }
+  const p=PEOPLE.find(x=>x.k===WHO);
+  const tl=a=>`<ol class="tl" style="--me:${p.c}">${li2(a,true)}</ol>`;
+  jg.innerHTML=`<div class="jcard glass" style="--c:${p.c}"><div class="jt"><span class="tag">Day 1</span><b>${esc(p.n)}</b>　${esc(place(p))} → 伊良湖港</div>${tl(goOf(WHO))}<ol class="tl">${li2(PLAN==='B'?[['13:00','meet','みんなで伊良湖港に集合',''],['13:40','ship','みんなでフェリーに乗る','14:40 鳥羽着'],['16:10','fish','ラッコのお食事タイム','鳥羽水族館']]:[['11:30','meet','みんなで伊良湖港に集合',''],['12:20','ship','みんなでフェリーに乗る','13:20 鳥羽着'],['16:10','fish','ラッコのお食事タイム','鳥羽水族館']],false)}</ol></div>`;
+  jb.innerHTML=`<div class="jcard glass" style="--c:${p.c}"><div class="jt"><span class="tag b">Day 2</span><b>${esc(p.n)}</b>　伊勢市駅 → ${esc(place(p))}</div><ol class="tl">${li2([['15:30','wave','伊勢市駅で解散','']],false)}</ol>${tl(BACK[WHO])}</div>`;
+}
+function setPlan(k){ if(k===PLAN) return; PLAN=k;
+  document.querySelectorAll('[data-plan]').forEach(w=>w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k))));
+  updFb(); updFab();
+  const lab=document.querySelector('#flat2_p3 text.l2s'); if(lab) lab.textContent=k==='B'?'13:00 集合・13:40便':'11:30 集合';
+  renderDays(); renderJr();
+  if(!reduce) [...sw.children, document.getElementById('jrg')].forEach(el=>{ if(!el) return; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }); }
+window.updFab=updFab;
+function updFab(){ const v=document.querySelector('.view.on'); if(!v) return; const sb=v.querySelector('.selbar'); if(!sb) return; let show=false;
+  if(v.id==='plan'){ const inl=v.querySelector('#days .plan'); { const on=sb.classList.contains('withab'); const base=sb.querySelector('.who').getBoundingClientRect().bottom+8; show=DAY===0 && !!inl && sb.classList.contains('stuck') && !sb.__flipping && inl.getBoundingClientRect().bottom < base+(on?10:0); } }
+  if(v.id==='route'){ const go=document.getElementById('p-go'), inl=go&&go.querySelector('.plan.inday'); { const on=sb.classList.contains('withab'); const base=sb.querySelector('.who').getBoundingClientRect().bottom+8; show=!!go&&(window.__rcur?window.__rcur()==='go':true) && !!inl && sb.classList.contains('stuck') && !sb.__flipping && inl.getBoundingClientRect().bottom < base+(on?10:0); } }
+  if(sb.classList.contains('withab')!==show) sb.classList.toggle('withab',show);
+  document.querySelectorAll('.abrow button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===PLAN))); }
+document.querySelectorAll('.view').forEach(v=>v.addEventListener('scroll',updFab,{passive:true}));
+function setWho(k){ if(k===WHO) return; WHO=k;
+  document.querySelectorAll('[data-who]').forEach(w=>w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.k===k))));
+  renderDays(); renderJr(); document.querySelectorAll('#flat2,#flat3').forEach(m=>m.setAttribute('data-who',k));
+  if(!reduce) [...sw.children, document.getElementById('jrg'), document.getElementById('jrb')].forEach(el=>{ if(!el) return; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }); }
+document.querySelectorAll('[data-who]').forEach(w=>{
+  w.innerHTML=PEOPLE.map(p=>`<button type="button" role="tab" data-k="${p.k}" aria-selected="${p.k===WHO}" style="--c:${p.c}"><i>${p.k==='all'?'全':esc(p.n[0])}</i><span>${esc(p.n)}</span></button>`).join('');
+  w.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setWho(b.dataset.k); });
+});
+const planBtns=(mini)=>[['A','A案','','12:20便'],['B','B案',' ゆったり','13:40便']].map(([k,n,lg,sub])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k===PLAN}"><b>${n}<span class="lg">${lg}</span></b><small>${sub}</small></button>`).join('');
+document.addEventListener('click',e=>{ const bt=e.target.closest('[data-plan] button'); if(bt) setPlan(bt.dataset.k); });
+document.querySelectorAll('[data-plan]').forEach(w=>{
+  if(w.closest('#days')) return; if(w.classList.contains('abrow')){ w.innerHTML=[['A','A案','12:20'],['B','B案','13:40']].map(([k,n,t])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k===PLAN}"><b>${n}</b><small>${t}</small></button>`).join(''); return; } w.innerHTML=[['A','A案','','12:20便'],['B','B案',' ゆったり','13:40便']].map(([k,n,lg,sub])=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k===PLAN}"><b>${n}<span class="lg">${lg}</span></b><small>${sub}</small></button>`).join('');
+});
+updFb();
+// 上に固定された時に小さく
+const flipStuck=(sb,on)=>{
+  const els=[...sb.querySelectorAll('.plan:not(.abrow),.who,.seg,.plan:not(.abrow) button,.who button,.seg button')];
+  if(reduce){ sb.classList.toggle('stuck',on); return; }
+  sb.__flipping=true; clearTimeout(sb.__ft); sb.__ft=setTimeout(()=>{ sb.__flipping=false; if(window.updFab) updFab(); },340);
+  const first=new Map(els.map(e=>[e,e.getBoundingClientRect()]));
+  sb.classList.toggle('stuck',on);
+  const last=new Map(els.map(e=>[e,e.getBoundingClientRect()]));
+  els.forEach(e=>{ const f=first.get(e), l=last.get(e); const par=e.parentElement.closest('.plan:not(.abrow),.who,.seg'); let dx=f.left-l.left, dy=f.top-l.top;
+    if(par&&first.has(par)){ const pf=first.get(par), pl=last.get(par); dx-=pf.left-pl.left; dy-=pf.top-pl.top; }
+    if(Math.abs(dx)<.5&&Math.abs(dy)<.5) return;
+    e.style.transition='none'; e.style.transform=`translate(${dx}px,${dy}px)`; });
+  sb.offsetWidth;
+  els.forEach(e=>{ if(!e.style.transform) return; e.style.transition='transform .34s cubic-bezier(.2,.8,.2,1)'; e.style.transform=''; e.addEventListener('transitionend',()=>{ e.style.transition=''; },{once:true}); });
+};
+document.querySelectorAll('.selbar').forEach(sb=>{ const v=sb.closest('.view'), mark=sb.previousElementSibling; let on=false;
+  const chk=()=>{ if(sb.closest('[hidden]')) return; const top=parseFloat(getComputedStyle(sb).top)||0; const y=mark.getBoundingClientRect().top-v.getBoundingClientRect().top;
+    const want=on ? y < top+12 : y < top-12; if(want!==on){ on=want; flipStuck(sb,on); if(window.updFab){ updFab(); setTimeout(updFab,380); } } };
+  v.addEventListener('scroll',chk,{passive:true}); });
+renderDays(); renderJr();
+const makePager=(wrap,keys)=>{ const panes=keys.map(k=>wrap.querySelector('#'+k)); let cur=0;
+  const fit=()=>{ const p=panes[cur]; if(p) wrap.style.height=p.offsetHeight+'px'; };
+  const ro=new ResizeObserver(fit); panes.forEach(p=>ro.observe(p));
+  const go=(i,anim)=>{ cur=i; animScroll(wrap,i*(wrap.clientWidth+16),anim?320:0); fit(); };
+  addEventListener('resize',()=>go(cur,false));
+  return {go,fit,get cur(){return cur;}}; };
+const tabTop=v=>{ const hd=v.querySelector('.vh'); return hd?hd.offsetTop+hd.offsetHeight:0; };
+const addSwipe=(els,onNext,onPrev)=>els.forEach(el=>{ let x0=0,y0=0,t0=0,ok=false,sc=null,atS=true,atE=true;
+  el.addEventListener('touchstart',e=>{ ok=!e.target.closest('#days'); sc=e.target.closest('.slides,.ssel');
+    if(sc){ atS=sc.scrollLeft<=2; atE=sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-2; }
+    const t=e.touches[0]; x0=t.clientX; y0=t.clientY; t0=Date.now(); },{passive:true});
+  el.addEventListener('touchend',e=>{ if(!ok) return; ok=false; const t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0;
+    if(!(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2&&Date.now()-t0<800)) return;
+    // 横に流れるカードや名前の上では、端まで来ている時だけタブを切り替える
+    if(sc){ if(dx<0&&!atE) return; if(dx>0&&!atS) return; }
+    dx<0?onNext():onPrev(); },{passive:true}); });
+window.placeInd=nav=>{ const a=nav.querySelector('a[aria-selected="true"]'), ind=nav.querySelector('.ind'); if(a&&ind&&a.offsetWidth){ ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; } nav.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x.getAttribute('aria-selected')==='true')); };
+{ const nav=document.getElementById('rtabs'), links=[...nav.querySelectorAll('a')], sel=document.getElementById('rsel'), mark=sel.previousElementSibling;
+  const panes={go:document.getElementById('p-go'),back:document.getElementById('p-back')};
+  let curP='go';
+  const ord=['go','back']; const rpager=makePager(document.getElementById('rpw'),['p-go','p-back']); window.__rcur=()=>curP;
+  const showP=(k,anim)=>{ const dir=ord.indexOf(k)>=ord.indexOf(curP)?'sl':'sr'; curP=k;
+    links.forEach(l=>l.setAttribute('aria-selected',String(l.dataset.p===k))); window.placeInd(nav);
+    sel.hidden=k==='car'; mark.hidden=k==='car'; sel.classList.toggle('d2',k==='back'); if(window.updFab){ requestAnimationFrame(updFab); setTimeout(updFab,450); }
+    rpager.go(ord.indexOf(k),!!anim);
+    if(anim!==null){ if(k==='go'&&window.__play2d) window.__play2d(true); if(k==='back'&&window.__playBack) window.__playBack(true); }
+     };
+  links.forEach(l=>l.addEventListener('click',e=>{ e.preventDefault(); showP(l.dataset.p,true); }));
+  addSwipe([document.querySelector('#route .pad')],()=>{ if(curP==='go') showP('back',true); },()=>{ if(curP==='back') showP('go',true); });
+  window.__routeTabs=()=>window.placeInd(nav);
+  addSwipe([document.querySelector('#plan .pad')],()=>{ if(DAY===0) document.getElementById('tab1').click(); },()=>{ if(DAY===1) document.getElementById('tab0').click(); });
+  window.__planTabs=()=>window.placeInd(document.getElementById('dtabs'));
+  window.__planTabs();
+  showP(curP,false);
+}
+{ const nav=document.getElementById('stabs'), ind=nav.querySelector('.ind'), links=[...nav.querySelectorAll('a')];
+  const panes={stay:document.getElementById('p-stay'),din:document.getElementById('p-din')}; let cur='stay'; const spager=makePager(document.getElementById('spw'),['p-stay','p-din']);
+  const place=()=>{ const a=links.find(l=>l.dataset.p===cur); if(a&&a.offsetWidth){ ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; } };
+  const showS=(k,anim)=>{ const dir=(k==='din')?'sl':'sr'; cur=k; links.forEach(l=>{ const on=l.dataset.p===k; l.classList.toggle('on',on); l.setAttribute('aria-selected',String(on)); });
+    spager.go(k==='din'?1:0,!!anim); place(); if(window.placeInd) window.placeInd(nav); };
+  links.forEach(l=>l.addEventListener('click',e=>{ e.preventDefault(); showS(l.dataset.p,true); }));
+  addSwipe([document.querySelector('#stay .pad')],()=>{ if(cur==='stay') showS('din',true); },()=>{ if(cur==='din') showS('stay',true); });
+  window.__stayTabs=()=>place(); showS('stay',false);
+  // 表の見出し（宿・店の名前）を押すと、その詳細を開く
+  const hook=(tbl,more,sel,show)=>{ const ths=[...document.querySelectorAll('#'+tbl+' tbody th.nm')];
+    ths.forEach((th,i)=>{ th.classList.add('pick'); th.tabIndex=0; const go=()=>{ const m=document.getElementById(more); m.open=true; requestAnimationFrame(()=>show(i,true)); setTimeout(()=>m.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}),30); };
+      th.addEventListener('click',go); th.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); }); }); };
+  setTimeout(()=>{ hook('cmp','smore','ssel',showStay); hook('dcmp','dmore','dsel',showDin); },0);
+  ['smore','dmore'].forEach(id=>document.getElementById(id).addEventListener('toggle',e=>{ const m=e.target; if(!m.open) return; const box=m.querySelector('.slides'), sel=m.querySelector('.ssel'); const i=[...sel.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-selected')==='true'); box.scrollLeft=Math.max(0,i)*box.clientWidth; }));
+}
+
+
+
+/* ---------- 出発までの日数・チェック ---------- */
+{ const now=new Date(), dep=new Date(2027,1,27); const days=Math.ceil((dep-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000); document.getElementById('cd').textContent=days>0?days:'0'; }
+document.querySelectorAll('.chk input').forEach(c=>{ try{ c.checked=localStorage.getItem('gi-'+c.id)==='1'; }catch(e){} c.addEventListener('change',()=>{ try{ localStorage.setItem('gi-'+c.id,c.checked?'1':'0'); }catch(e){} }); });
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const id=a.dataset.go; history.replaceState(null,'','#'+id); show(id); }));
+
+/* ---------- 車と座席：上から見た車に人が座っている図 ---------- */
+const person='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7.4 8-7.4s8 3 8 7.4z"/></svg>';
+const cars = [
+  {name:'こうすけの車', from:'牧之原 → 豊橋駅（けんと）→ 伊良湖港', col:'#f0a640', front:[['こうすけ',0],['ゆうき',0]], back:[['けんと',0]]},
+  {name:'りょうたの車', from:'武豊 → 豊橋駅（がく）→ 伊良湖港', col:'#8a6fd6', front:[['りょうた',1],['ゆうか',1]], back:[['がく',0],['こはる',2]]},
+];
+const seat=([n,t])=>`<div class="pp${t?' tbd':''}${t===2?' kid':''}"><i>${person}</i><span>${esc(n)}</span></div>`;
+const carSvg=`<svg viewBox="0 0 200 330" aria-hidden="true">
+  <rect x="4" y="62" width="22" height="50" rx="8" fill="#26363f"/><rect x="174" y="62" width="22" height="50" rx="8" fill="#26363f"/>
+  <rect x="4" y="226" width="22" height="50" rx="8" fill="#26363f"/><rect x="174" y="226" width="22" height="50" rx="8" fill="#26363f"/>
+  <path d="M100 6 C150 6 178 22 182 60 L186 270 C186 306 160 324 100 324 C40 324 14 306 14 270 L18 60 C22 22 50 6 100 6 Z" fill="var(--cc)"/>
+  <path d="M100 10 C146 10 172 24 176 58 L176 70 L24 70 L24 58 C28 24 54 10 100 10 Z" fill="#ffffff" opacity=".22"/>
+  <ellipse cx="40" cy="22" rx="16" ry="7" fill="#fff6c8"/><ellipse cx="160" cy="22" rx="16" ry="7" fill="#fff6c8"/>
+  <rect x="32" y="316" width="30" height="6" rx="3" fill="#ff4d3a"/><rect x="138" y="316" width="30" height="6" rx="3" fill="#ff4d3a"/>
+  <path d="M8 96 L18 92 L18 104 L8 104 Z" fill="var(--cc)"/><path d="M192 96 L182 92 L182 104 L192 104 Z" fill="var(--cc)"/>
+  <path d="M40 74 L160 74 L150 104 L50 104 Z" fill="#bfe6f0"/>
+  <rect x="34" y="104" width="132" height="186" rx="18" fill="#ffffff" opacity=".95"/>
+  <path d="M48 292 L152 292 L146 304 L54 304 Z" fill="#bfe6f0"/>
+</svg>`;
+document.getElementById('cars').innerHTML = cars.map(c => `
+  <div class="carbox glass">
+    <div class="ch"><b>${esc(c.name)}</b><span>${esc(c.from)}</span></div>
+    <div class="carv2" style="--cc:${c.col}">${carSvg}
+      <div class="occ"><div class="row">${c.front.map(seat).join('')}</div><div class="row">${c.back.map(seat).join('')}</div></div>
+    </div>
+  </div>`).join('');
+
+/* ---------- お金 ---------- */
+const money = [
+  ['宿', 6200, '#0a7f99', '5,400〜7,000'],
+  ['行きの車代', 2000, '#0e93ad', '約2,000'],
+  ['フェリー', 3500, '#4fc0d6', '約3,500'],
+  ['水族館', 2800, '#ff6b4a', '2,800'],
+  ['駐車場', 1000, '#7d8fb8', '約1,000'],
+  ['余裕（返金）', 9500, '#c4e4ec', '約9,500'],
+];
+const total = 25000;
+document.getElementById('stack').innerHTML = money.map(([l,v,c]) => `<div style="flex:${v};background:${c}">${v/total>.2?esc(l):''}</div>`).join('');
+document.getElementById('mlab').innerHTML = money.map(([l,v,c,r]) => `<div><i style="background:${c}"></i><span>${esc(l)}<b>${esc(r)}円</b></span></div>`).join('');
+
+/* ---------- 画面の切り替え（下のタブ） ---------- */
+const views=[...document.querySelectorAll('.view')], navA=[...document.querySelectorAll('.tabbar a')];
+const ids=views.map(v=>v.id);
+function show(id){ if(!ids.includes(id)) id='home'; setTimeout(()=>window.updFab&&updFab(),80); const tt=document.getElementById('totop'); if(tt) tt.classList.remove('on'); { const vv=document.getElementById(id); if(vv&&vv.__spy) setTimeout(vv.__spy,60); if(id==='route'&&window.__routeTabs) setTimeout(window.__routeTabs,60); setTimeout(()=>document.querySelectorAll('.pw').forEach(w=>w.dispatchEvent(new Event('fit'))),80); if(id==='plan'&&window.__planTabs) setTimeout(window.__planTabs,60); if(id==='stay'&&window.__stayTabs) setTimeout(window.__stayTabs,60); }
+  views.forEach(v=>v.classList.toggle('on',v.id===id)); navA.forEach(a=>{a.classList.toggle('on',a.dataset.t===id); a.setAttribute('aria-current',a.dataset.t===id?'page':'false');});
+  if(id==='route'){ const bk=document.getElementById('p-back'), gp=document.getElementById('p-go'); if(bk&&!bk.hidden&&window.__playBack) window.__playBack(true); else if(gp&&!gp.hidden&&window.__play2d) window.__play2d(true); } }
+navA.forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); const id=a.dataset.t; if(location.hash!=='#'+id) history.replaceState(null,'','#'+id); show(id);}));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+show('home');
+
+
+
+
+
+
+/* ---------- 切り替えバー（今いる場所を表示）と「上に戻る」 ---------- */
+document.querySelectorAll('.view').forEach(v=>{
+  const nav=v.querySelector('.subnav:not(.ptabs)'); if(!nav) return;
+  const links=[...nav.querySelectorAll('a')], ind=nav.querySelector('.ind');
+  const tg=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+  let cur=-1, lock=0;
+  const mark=i=>{ if(i===cur) return; cur=i; links.forEach((a,j)=>a.classList.toggle('on',i===j)); const a=links[i]; if(a&&ind){ ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; } };
+  const spy=()=>{ if(Date.now()<lock) return; const top=nav.getBoundingClientRect().bottom+24; let i=0;
+    tg.forEach((t,j)=>{ if(t&&t.getBoundingClientRect().top<=top) i=j; });
+    if(v.scrollTop+v.clientHeight>=v.scrollHeight-4) i=tg.length-1; mark(i); };
+  v.addEventListener('scroll',spy,{passive:true});
+  links.forEach((a,i)=>a.addEventListener('click',e=>{ e.preventDefault(); const t=tg[i]; if(!t) return;
+    cur=-1; mark(i); lock=Date.now()+700;
+    const y=t.getBoundingClientRect().top-v.getBoundingClientRect().top+v.scrollTop-nav.offsetHeight-34;
+    v.scrollTo({top:Math.max(0,y),behavior:reduce?'auto':'smooth'});
+    const box=t.closest('.glass,.cmpwrap')||t; box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash'); }));
+  v.__spy=()=>{ cur=-1; spy(); };
+  requestAnimationFrame(()=>v.__spy());
+  // スクロールで現れる
+  if(!reduce && 'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} }),{root:v,threshold:.08});
+    [...v.querySelectorAll('.glass,.cmpwrap,h3.sub,.rline,.rsel,.ssel,.chk')].forEach(el=>{ if(el.closest('.subnav,.vh')) return; el.classList.add('rv'); io.observe(el); });
+  }
+});
+const totop=document.getElementById('totop');
+document.querySelectorAll('.view').forEach(v=>v.addEventListener('scroll',()=>{ if(v.classList.contains('on')) totop.classList.toggle('on',v.scrollTop>240); },{passive:true}));
+totop.addEventListener('click',()=>{ const v=document.querySelector('.view.on'); if(v) v.scrollTo({top:0,behavior:reduce?'auto':'smooth'}); });
+
+/* ---------- 宿の比較 ---------- */
+const stays=[
+  {n:'ホテル浜離宮', t:'旅館・素泊まり', lo:5400, hi:7000, p:'5,400〜7,000円', f:['和室10畳（最大6名）を2部屋','敷地から湧く自家源泉の温泉','鳥羽駅から徒歩約6〜7分','駐車場40台・無料・予約不要'], w:'夕食は外で（鳥羽駅近くの海鮮）', base:1, av:[['✕','2/27〜28','満室'],['◎','2/6〜7','空室あり'],['△','3/6〜7','予約受付前・1月に受付開始の見込み']], u:'https://hotel.travel.rakuten.co.jp/hotelinfo/plan/75395'},
+  {n:'ゲストハウス リド・ポルテ', t:'一棟貸し・素泊まり', lo:6100, hi:7100, p:'6,100〜7,100円', f:['最大9名・寝室4部屋の一軒家','キッチンあり・駐車場2台','鳥羽水族館から徒歩5分'], w:'口コミがまだ0件・お風呂は1つ', u:'https://hotel.travel.rakuten.co.jp/hotelinfo/plan/185002'},
+  {n:'戸田家', t:'旅館・1泊2食', lo:15400, hi:20000, p:'15,400〜20,000円', f:['和室・夕食と朝食つき','13の湯めぐり・海鮮バイキング','鳥羽駅から徒歩約3分'], w:'夕食込みなので高め', u:'https://hotel.travel.rakuten.co.jp/hotelinfo/plan/4761'},
+  {n:'扇芳閣', t:'旅館・1泊2食', lo:20000, hi:22400, p:'約20,000円〜', f:['和洋室・夕食と朝食つき','天然温泉・鳥羽湾の眺め','鳥羽水族館から約600m'], w:'いちばん安いプランでも和洋室', u:'https://hotel.travel.rakuten.co.jp/hotelinfo/plan/27855'},
+  {n:'元美術館の一軒家', t:'一棟貸し（Airbnb）', lo:0, hi:0, p:'料金は未確認', f:['最大16〜19名・寝室3室','サウナ・BBQ・焚き火','森の中で周りに民家なし'], w:'7人には広すぎ・車15分', u:'https://www.airbnb.jp/rooms/1283087244423032749'},
+];
+const crit=[
+  ['2/27の空き', ['✕ 満室','◎ 空室あり','― 未確認','― 未確認','― 未確認']],
+  ['1人あたり', ['◎ 5,400〜7,000円','◎ 6,100〜7,100円','△ 15,400〜20,000円','△ 約20,000円〜','― 未確認']],
+  ['食事', ['○ 外で海鮮','○ 自炊もできる','◎ 2食・バイキング','◎ 2食つき','○ BBQ']],
+  ['お風呂', ['◎ 自家源泉の温泉','△ 1つだけ','◎ 13の湯めぐり','○ 天然温泉','○ サウナ']],
+  ['部屋', ['○ 和室10畳×2','◎ 一軒家・寝室4','○ 和室','○ 和洋室','△ 広すぎる']],
+  ['場所', ['○ 鳥羽駅 徒歩7分','◎ 水族館 徒歩5分','◎ 鳥羽駅 徒歩3分','◎ 水族館 600m','△ 車15分']],
+  ['駐車場', ['◎ 40台・無料','◎ 2台','― 未確認','― 未確認','― 未確認']],
+  ['気になる点', ['夕食は外','口コミ0件','高め','高め','料金不明']],
+];
+const short=['浜離宮','リド・ポルテ','戸田家','扇芳閣','元美術館'];
+const mark=t=>{ const m=t[0]; const c=m==='◎'?'g':m==='○'?'o':(m==='△'||m==='✕')?'w':'n'; return `<td class="${c}">${esc(t)}</td>`; };
+// 1画面に収まる比較表：行＝宿、列＝項目（記号だけ。くわしくはカードで）
+const symCell=t=>{ const m=t[0]; const c=m==='◎'?'g':m==='○'?'o':(m==='△'||m==='✕')?'w':'n'; return `<td class="sy ${c}" title="${esc(t)}">${esc(m==='―'?'－':m)}</td>`; };
+const mini=(id,cols,names,subs,rowsOf)=>{ document.getElementById(id).innerHTML=`<thead><tr><th></th>${cols.map(c=>`<th class="cc">${esc(c)}</th>`).join('')}</tr></thead><tbody>${names.map((n,i)=>`<tr${i===0?' class="base"':''}><th class="nm"><b>${esc(n)}</b><small>${esc(subs[i])}</small></th>${rowsOf(i).map(symCell).join('')}</tr>`).join('')}</tbody>`; };
+const sc=crit.filter(([k])=>k!=='気になる点');
+mini('cmp',sc.map(([k])=>({'2/27の空き':'2/27','1人あたり':'料金','お風呂':'風呂','駐車場':'駐車'}[k]||k)),short,stays.map(x=>x.lo?`${x.lo.toLocaleString()}円〜`:'料金未確認'),i=>sc.map(([,v])=>v[i]));
+const ssel=document.getElementById('ssel'), sbox=document.getElementById('stays');
+ssel.innerHTML=short.map((n,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${esc(n)}</button>`).join('');
+const avBox=x=>x.av?`<div class="av"><b>空き状況<small>12/30 14時時点</small></b>${x.av.map(([m,dt,t])=>`<span class="${m==='◎'?'g':m==='✕'?'w':'n'}"><i>${m}</i>${esc(dt)}<em>${esc(t)}</em></span>`).join('')}</div>`:'';
+const stayCard=(x,i)=>`<article class="stay glass${x.base?' base':''}"><div class="sh"><h3>${esc(x.n)}</h3><span class="st">${esc(x.t)}</span></div><div class="sp"><b class="num">${esc(x.p)}</b><span>／大人1人</span></div><ul>${x.f.map(t=>`<li>${ja(t)}</li>`).join('')}</ul>${avBox(x)}<p class="wn">${ja(x.w)}</p><a href="${esc(x.u)}" target="_blank" rel="noopener">予約ページを見る</a></article>`;
+sbox.classList.add('slides'); sbox.innerHTML=stays.map((x,i)=>`<div class="slide">${stayCard(x,i)}</div>`).join('');
+const showStay=(i,instant)=>{ ssel.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',String(i===j))); sbox.scrollTo({left:i*sbox.clientWidth,behavior:(instant||reduce)?'auto':'smooth'}); };
+sbox.addEventListener('scroll',()=>{ const i=Math.round(sbox.scrollLeft/Math.max(1,sbox.clientWidth)); ssel.querySelectorAll('button').forEach((b,j)=>{ const on=i===j; if(b.getAttribute('aria-selected')!==String(on)){ b.setAttribute('aria-selected',String(on)); if(on) b.scrollIntoView({block:'nearest',inline:'nearest'}); } }); },{passive:true});
+ssel.addEventListener('click',e=>{ const bt=e.target.closest('button'); if(bt) showStay(+bt.dataset.i); });
+showStay(0,true);
+
+/* ---------- 晩ごはんの候補：料理のイラストつき2×2 ---------- */
+const food={
+  kama:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="46" rx="22" ry="7" fill="#3a2a22"/><path d="M12 30h40v12a20 8 0 0 1-40 0z" fill="#5a4033"/><ellipse cx="32" cy="30" rx="20" ry="6" fill="#f1d38a"/><circle cx="25" cy="29" r="3" fill="#ff8a6a"/><circle cx="36" cy="30" r="2.5" fill="#7cc36a"/><path d="M10 24h44l-4 6H14z" fill="#8a5a3c"/><rect x="28" y="14" width="8" height="8" rx="3" fill="#8a5a3c"/></svg>',
+  sashimi:'<svg viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="26" ry="12" fill="#dff1f5"/><ellipse cx="32" cy="38" rx="22" ry="9" fill="#ffffff"/><path d="M14 38c6-8 14-8 20 0" fill="#ff7a6a"/><path d="M26 40c6-8 14-8 20 0" fill="#ff9a7a"/><path d="M38 38c4-6 9-6 12 0" fill="#f3c2b0"/><circle cx="20" cy="42" r="3" fill="#7cc36a"/></svg>',
+  grill:'<svg viewBox="0 0 64 64"><rect x="10" y="40" width="44" height="12" rx="3" fill="#3a3a40"/><path d="M14 36h36M18 32v8M26 32v8M34 32v8M42 32v8" stroke="#999" stroke-width="1.5"/><path d="M18 34c2-6 8-8 12-4c-2 2-8 6-12 4z" fill="#ff8a6a"/><ellipse cx="40" cy="32" rx="7" ry="4" fill="#d9b48a"/><path d="M22 22c2 4-2 6 0 9M32 18c2 4-2 7 0 10M42 22c2 4-2 6 0 9" stroke="#ffb36a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  shell:'<svg viewBox="0 0 64 64"><path d="M32 14c14 0 22 10 22 22c0 6-4 10-10 10H20c-6 0-10-4-10-10c0-12 8-22 22-22z" fill="#f6d7b0"/><path d="M32 14v32M22 18l4 28M42 18l-4 28M14 28l10 18M50 28l-10 18" stroke="#d9a878" stroke-width="2"/><rect x="24" y="46" width="16" height="6" rx="2" fill="#d9a878"/></svg>'
+};
+const dinners=[
+  {n:'天びん屋 本店', f:'kama', dish:'海女の釜めし・伊勢の海鮮', walk:'徒歩5分', tag:'おすすめ', u:'https://r.gnavi.co.jp/eki/0005267/kaisengyokai/rs/'},
+  {n:'海鮮 ぶん', f:'sashimi', dish:'刺身などの魚介料理', walk:'駅近く', tag:'座敷あり', u:'https://tabelog.com/mie/C24211/rstLst/seafood/'},
+  {n:'海女小屋 はまなみ', f:'grill', dish:'海女小屋の雰囲気', walk:'徒歩4分', tag:'約1,800円', u:'https://hitosara.com/GC0113/mie/LC376/ST25400/'},
+  {n:'焼貝 いろは', f:'shell', dish:'貝焼きの食べ放題', walk:'徒歩2分', tag:'牡蠣に注意', u:'https://www.hotpepper.jp/SA34/Y991/X791/G001/g012/'},
+];
+const dcrit=[
+  ['料理', ['◎ 海女の釜めし・海鮮','○ 刺身など魚介','○ 海女小屋の雰囲気','○ 貝焼き食べ放題']],
+  ['場所', ['◎ 徒歩5分','○ 駅の近く','◎ 徒歩4分','◎ 徒歩2分']],
+  ['予算', ['― 未確認','― 未確認','◎ 約1,800円','― 未確認']],
+  ['大人数', ['◎ 宴会に対応','◎ 座敷で団体OK','― 未確認','― 未確認']],
+  ['気になる点', ['予約の要否','―','―','牡蠣が入るか']],
+];
+const dshort=dinners.map(x=>x.n);
+const dinfo=[
+  {t:'海鮮料理', f:['伊勢の海鮮と三重の食材','名物は海女の釜めし','宴会にも対応','鳥羽駅から徒歩約5分'], w:'7人で予約できるか確認'},
+  {t:'魚介料理', f:['刺身などの魚介料理が豊富','座敷で団体に対応','鳥羽駅の近く'], w:'予算は未確認'},
+  {t:'海女小屋', f:['海女小屋の雰囲気で食べる','ディナーの予算 約1,800円','鳥羽駅から徒歩約4分'], w:'大人数で入れるか確認'},
+  {t:'貝焼き・食べ放題', f:['貝焼きの食べ放題コース','鳥羽駅から徒歩約2分'], w:'牡蠣を外せるか確認'},
+];
+const dc=dcrit.filter(([k])=>k!=='気になる点');
+mini('dcmp',dc.map(([k])=>k==='大人数'?'団体':k),dshort,dinners.map(x=>x.dish.split('・')[0]),i=>dc.map(([,v])=>v[i]));
+const dsel=document.getElementById('dsel'), dbox=document.getElementById('dbox');
+dsel.innerHTML=dshort.map((n,i)=>`<button type="button" role="tab" data-i="${i}" aria-selected="${i===0}">${esc(n)}</button>`).join('');
+const dinCard=(x,y,i)=>`<article class="stay glass${i===0?' base':''}"><div class="dh"><span class="fi">${food[x.f]}</span><div><div class="sh"><h3>${esc(x.n)}</h3><span class="st">${esc(y.t)}</span></div><div class="sp"><b>${ja(x.dish)}</b></div></div></div><ul>${y.f.map(t=>`<li>${ja(t)}</li>`).join('')}</ul><p class="wn">${ja(y.w)}</p><a href="${esc(x.u)}" target="_blank" rel="noopener">お店の情報を見る</a></article>`;
+dbox.classList.add('slides'); dbox.innerHTML=dinners.map((x,i)=>`<div class="slide">${dinCard(x,dinfo[i],i)}</div>`).join('');
+const showDin=(i,instant)=>{ dsel.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',String(i===j))); dbox.scrollTo({left:i*dbox.clientWidth,behavior:(instant||reduce)?'auto':'smooth'}); };
+dbox.addEventListener('scroll',()=>{ const i=Math.round(dbox.scrollLeft/Math.max(1,dbox.clientWidth)); dsel.querySelectorAll('button').forEach((b,j)=>{ const on=i===j; if(b.getAttribute('aria-selected')!==String(on)){ b.setAttribute('aria-selected',String(on)); if(on) b.scrollIntoView({block:'nearest',inline:'nearest'}); } }); },{passive:true});
+dsel.addEventListener('click',e=>{ const bt=e.target.closest('button'); if(bt) showDin(+bt.dataset.i); });
+showDin(0,true);
+
+
+
+/* ---------- ルートの地図（行き・帰り）：矢印つきで順に描く ---------- */
+{
+const smooth=pts=>{let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=` C${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`;}return d;};
+const landD=GEO.land.map(r=>'M'+r.map(p=>p.join(',')).join('L')+'Z').join('');
+const R=GEO.routes, Lb=GEO.labels;
+const sh={car:'M-10 3 L-7 -5 H7 L10 3 V8 H-10 Z',ship:'M-12 1 L12 1 L8 9 L-9 9 Z M-7 1 V-6 H6 V1',train:'M-8 -9 H8 V6 H-8 Z M-5 6 L-7 10 M5 6 L7 10'};
+const C={aoki:'#8a6fd6',gaku:'#3d6fc0',yaz:'#f0a640',kento:'#0aa3a0',all:'#ff6b4a',ship:'#0a7f99'};
+const base=id=>`<defs><linearGradient id="sg${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeaf3"/><stop offset="1" stop-color="#8fd6e6"/></linearGradient></defs>
+<rect x="0" y="0" width="1000" height="${GEO.H}" fill="url(#sg${id})"/>
+<path d="${landD}" fill="#fbf4e4" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+<text x="${Lb.bay[0]}" y="${Lb.bay[1]}" class="g2" text-anchor="middle">伊勢湾</text><text x="${Lb.mikawa[0]}" y="${Lb.mikawa[1]}" class="g2 s" text-anchor="middle">三河湾</text><text x="${Lb.chita[0]-20}" y="${Lb.chita[1]+80}" class="g2 s" text-anchor="middle">知多半島</text><text x="${Lb.atsumi[0]}" y="${Lb.atsumi[1]}" class="g2 s" text-anchor="middle" transform="rotate(-22 ${Lb.atsumi[0]} ${Lb.atsumi[1]})">渥美半島</text>`;
+// cfg.phases: [{lines:[[種類, 点, 色]], pins:[ピン番号]}]、cfg.pins: [[地点, 名前, 補足, dx, dy, 寄せ]]
+function mkMap(svgId, btnId, cfg){
+  const svg=document.getElementById(svgId); if(!svg) return ()=>{};
+  let html=base(svgId), n=0; const lines=[];
+  html+=`<defs>${[...new Set(cfg.phases.flatMap(p=>p.lines.map(l=>l[2])))].map(c=>`<marker id="ah${svgId}${c.slice(1)}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
+  cfg.phases.forEach((ph,pi)=>ph.lines.forEach(([k,p,c,w])=>{ const wc='ln '+(w||'all').split(',').map(x=>'w-'+x).join(' '); const id=`${svgId}_l${n++}`; lines.push({id,k,c,pi});
+    html+=`<path id="${id}" class="${wc}" d="${smooth(p)}" fill="none" stroke="${c}" stroke-width="${k==='ship'?0:(k==='train'?6:8)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(k==='train') html+=`<path id="${id}d" class="${wc}" d="${smooth(p)}" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="5 7" style="opacity:0;transition:opacity .4s"/>`;
+    html+=`<g id="${id}g" class="${wc}"></g>`; }));
+  html+=cfg.extra||'';
+  html+=cfg.pins.map(([k,nm,sub,dx,dy,anc],i)=>{const [x,y]=GEO.pts[k];return `<g class="p2" id="${svgId}_p${i}"><circle cx="${x}" cy="${y}" r="11" fill="#0d3445" stroke="#fff" stroke-width="5"/><text x="${x+dx}" y="${y+dy}" text-anchor="${anc}" class="l2">${esc(nm)}</text>${sub?`<text x="${x+dx}" y="${y+dy+26}" text-anchor="${anc}" class="l2s">${esc(sub)}</text>`:''}</g>`}).join('');
+  html+=`<g id="${svgId}_mk" opacity="0"><circle r="18" fill="#ff6b4a" stroke="#fff" stroke-width="5"/><path id="${svgId}_mki" fill="#fff" d=""/></g>`;
+  svg.innerHTML=html;
+  lines.forEach(l=>{ l.el=document.getElementById(l.id); l.len=l.el.getTotalLength(); l.dash=document.getElementById(l.id+'d'); l.g=document.getElementById(l.id+'g');
+    if(l.k==='ship'){ let h=''; for(let s=0;s<=l.len;s+=17){const q=l.el.getPointAtLength(s); h+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="4.2" fill="${l.c}" data-s="${s}"/>`;} l.g.innerHTML=h; l.dots=[...l.g.children]; }
+    else { // 線の途中に向きの矢印を置く（描き終わったら見せる）
+      const at=[.45,.8].filter(r=>l.len>160||r===.45); l.g.innerHTML=at.map(r=>{ const q=l.el.getPointAtLength(l.len*r), q2=l.el.getPointAtLength(Math.min(l.len,l.len*r+4)); const ang=Math.atan2(q2.y-q.y,q2.x-q.x)*180/Math.PI;
+        return `<path d="M-11 -10 L12 0 L-11 10 L-5 0 Z" fill="${l.c}" stroke="#fff" stroke-width="3" stroke-linejoin="round" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${ang.toFixed(1)})"/>`; }).join(''); l.g.style.transition='opacity .2s'; l.g.style.opacity=0; } });
+  const pins=cfg.pins.map((_,i)=>document.getElementById(`${svgId}_p${i}`)), mk=document.getElementById(svgId+'_mk'), mki=document.getElementById(svgId+'_mki');
+  const draw=(l,f)=>{ if(l.k==='ship'){ l.dots.forEach(c=>c.style.opacity=(+c.dataset.s<=l.len*f)?1:0); return; }
+    l.el.style.strokeDasharray=`${l.len*f} ${l.len+20}`; const done=f>=.999;
+    if(l.dash) l.dash.style.opacity=done?1:0;
+    if(l.g) l.g.style.opacity=done?1:0; };
+  const all=v=>{ lines.forEach(l=>draw(l,v?1:0)); pins.forEach(p=>p.style.opacity=v?1:0); mk.setAttribute('opacity',0); };
+  let raf=0, played=false;
+  const ease=f=>f<.5?2*f*f:1-((-2*f+2)**2)/2;
+  const play=force=>{ if(played&&!force) return; played=true; cancelAnimationFrame(raf);
+    if(reduce){ all(true); return; }
+    all(false); let pi=0, t0=performance.now();
+    const start=()=>{ (cfg.phases[pi].pins||[]).forEach(j=>pins[j].style.opacity=1); };
+    start();
+    const step=now=>{ const ph=cfg.phases[pi], ls=lines.filter(l=>l.pi===pi);
+      const dur=Math.max(380,Math.max(...ls.map(l=>l.len))*0.75), f=Math.min(1,(now-t0)/dur), e=ease(f);
+      ls.forEach(l=>draw(l,e));
+      if(ls.length===1){ const q=ls[0].el.getPointAtLength(ls[0].len*e); mk.setAttribute('opacity',1); mk.setAttribute('transform',`translate(${q.x} ${q.y})`); mki.setAttribute('d',sh[ls[0].k]); } else mk.setAttribute('opacity',0);
+      if(f>=1){ (ph.after||[]).forEach(j=>pins[j].style.opacity=1); pi++; t0=now; if(pi>=cfg.phases.length){ mk.setAttribute('opacity',0); return; } start(); }
+      raf=requestAnimationFrame(step); };
+    raf=requestAnimationFrame(step); };
+  all(true);
+  const btn=document.getElementById(btnId); if(btn) btn.addEventListener('click',()=>play(true));
+  return play;
+}
+const T=a=>a.slice().reverse();
+const playGo=mkMap('flat2','replay2',{
+  pins:[['nagoya','名古屋駅','がく 新幹線に乗り換え',20,10,'start'],['taketoyo','武豊','青木家が出発',-20,10,'end'],['toyohashi','豊橋駅','けんと・がくが乗る',-20,44,'end'],['irago','伊良湖港','11:30 集合',20,44,'start'],['tobaPort','鳥羽','水族館・宿',20,50,'start'],['okage','伊勢','2日目のお昼',18,40,'start']],
+  extra:`<text x="992" y="590" text-anchor="end" class="l2s fam">← 東京・牧之原から</text>`,
+  phases:[
+    {pins:[0,1,2],lines:[['car',R.aoki,C.aoki,'aoki'],['train',R.gaku,C.gaku,'gaku'],['car',R.yaz,C.yaz,'yaz'],['train',R.kento,C.kento,'kento']]},
+    {lines:[['car',R.drive1,C.all]],after:[3]},
+    {lines:[['ship',R.ferry,C.ship]],after:[4]},
+    {lines:[['car',R.drive2,C.all]],after:[5]},
+  ]});
+const playBack=mkMap('flat3','replay3',{
+  pins:[['tobaPort','鳥羽','宿を出発',20,50,'start'],['iseshi','伊勢市駅','15:30 解散',20,-40,'start'],['nagoya','名古屋駅','がく・けんと 乗り換え',20,10,'start'],['taketoyo','武豊','青木家 17:30ごろ',-20,10,'end'],['toyohashi','豊橋','',-20,44,'end']],
+  extra:`<text x="${R.gakuB[R.gakuB.length-1][0]+16}" y="36" class="l2s fam" style="fill:#3d6fc0">↑ 長野へ（がく）</text><text x="992" y="${R.yazB[R.yazB.length-1][1]-22}" text-anchor="end" class="l2s fam">牧之原へ（矢澤家）→</text><text x="992" y="${R.kentoB[R.kentoB.length-1][1]+44}" text-anchor="end" class="l2s fam" style="fill:#0a8f8c">東京へ（けんと）→</text>`,
+  phases:[
+    {pins:[0],lines:[['car',R.drive2,C.all]],after:[1]},
+    {lines:[['car',R.yazB,C.yaz,'yaz'],['car',R.aokiB,C.aoki,'aoki'],['train',R.train,C.gaku,'gaku,kento']],after:[2,3]},
+    {lines:[['train',R.gakuB,C.gaku,'gaku'],['train',R.kentoB,C.kento,'kento']],after:[4]},
+  ]});
+document.querySelectorAll('#flat2,#flat3').forEach(m=>m.setAttribute('data-who',WHO));
+window.__play2d=f=>playGo(f); window.__playBack=f=>playBack(f);
+{ const lab=document.querySelector('#flat2_p3 text.l2s'); if(lab&&PLAN==='B') lab.textContent='13:00 集合・13:40便'; }
+window.__ready.then(()=>{ if(document.getElementById('route').classList.contains('on')){ const b=document.getElementById('p-back'); if(b&&!b.hidden) playBack(false); else playGo(false); } });
+}
+
+}
+</script>
+</body>
+</html>
